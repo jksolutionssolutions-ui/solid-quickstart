@@ -180,10 +180,11 @@ def fetch_serasa_debts(document: str, document_type: str) -> Dict[str, Any]:
             'total_dividas': 0,
             'valor_total': 0.0,
             'dividas': [],
-            'score': random.randint(700, 1000)
+            'score': random.randint(700, 1000),
+            'cheques_detalhados': []
         }
     
-    num_debts = random.randint(1, 6)
+    num_debts = random.randint(1, 8)
     debts = []
     
     creditors = [
@@ -213,6 +214,23 @@ def fetch_serasa_debts(document: str, document_type: str) -> Dict[str, Any]:
         }
         debts.append(debt)
     
+    # Generate detailed checks data
+    num_cheques = random.randint(0, 4)
+    cheques_detalhados = []
+    bancos = ['Banco do Brasil', 'Bradesco', 'Itaú', 'Santander', 'Caixa Econômica']
+    
+    for i in range(num_cheques):
+        cheque = {
+            'numero': f"{random.randint(100000, 999999)}",
+            'banco': random.choice(bancos),
+            'agencia': f"{random.randint(1000, 9999)}",
+            'valor': round(random.uniform(200, 5000), 2),
+            'data_devolucao': (datetime.now(timezone.utc) - timedelta(days=random.randint(30, 730))).strftime('%d/%m/%Y'),
+            'motivo': random.choice(['Insuficiência de Fundos', 'Conta Encerrada', 'Divergência de Assinatura', 'Sustação pelo Emitente']),
+            'situacao': random.choice(['Não Regularizado', 'Regularizado'])
+        }
+        cheques_detalhados.append(cheque)
+    
     total_value = sum(d['valor'] for d in debts)
     score = random.randint(200, 500)  # Lower score for those with debts
     
@@ -220,7 +238,8 @@ def fetch_serasa_debts(document: str, document_type: str) -> Dict[str, Any]:
         'total_dividas': num_debts,
         'valor_total': round(total_value, 2),
         'dividas': debts,
-        'score': score
+        'score': score,
+        'cheques_detalhados': cheques_detalhados
     }
 
 # Simulate judicial processes
