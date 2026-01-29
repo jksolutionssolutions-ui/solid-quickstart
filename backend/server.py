@@ -808,7 +808,7 @@ async def consult_document(request: ConsultationRequest, current_user = Depends(
         if not cpf_validation.get('valid'):
             raise HTTPException(status_code=400, detail="CPF inválido ou não encontrado na Receita Federal")
     
-    result = generate_simulated_credit_data(document, request.document_type, real_cnpj_data, cpf_validation)
+    result = generate_simulated_credit_data(document, request.document_type, request.report_type, real_cnpj_data, cpf_validation)
     
     consultation = ConsultationResult(
         user_id=current_user['id'],
