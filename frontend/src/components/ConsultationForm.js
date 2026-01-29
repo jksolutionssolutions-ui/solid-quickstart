@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Search, CreditCard, Building2 } from "lucide-react";
 
 const ConsultationForm = ({ onConsult, isLoading }) => {
-  const [documentType, setDocumentType] = useState('CPF');
+  const [reportType, setReportType] = useState('avancado_pj');
   const [document, setDocument] = useState('');
 
   const formatCPF = (value) => {
@@ -31,7 +31,7 @@ const ConsultationForm = ({ onConsult, isLoading }) => {
 
   const handleDocumentChange = (e) => {
     const value = e.target.value;
-    if (documentType === 'CPF') {
+    if (reportType.includes('pf')) {
       setDocument(formatCPF(value));
     } else {
       setDocument(formatCNPJ(value));
@@ -40,8 +40,40 @@ const ConsultationForm = ({ onConsult, isLoading }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onConsult(document, documentType);
+    const documentType = reportType.includes('pj') ? 'CNPJ' : 'CPF';
+    onConsult(document, documentType, reportType);
   };
+
+  const reportTypes = [
+    {
+      id: 'avancado_pj',
+      label: 'Relatório Avançado PJ',
+      description: 'Dados cadastrais, QSA, histórico comercial, consultas, processos, protestos e dívidas',
+      icon: Building2,
+      color: 'pink'
+    },
+    {
+      id: 'basico_pj',
+      label: 'Relatório Básico PJ',
+      description: 'Dados cadastrais, quadro societário e processos judiciais',
+      icon: Building2,
+      color: 'blue'
+    },
+    {
+      id: 'avancado_pf',
+      label: 'Relatório Avançado PF',
+      description: 'Nome, nascimento, idade, mãe, endereço, telefone, email e processos',
+      icon: CreditCard,
+      color: 'purple'
+    },
+    {
+      id: 'basico_pf',
+      label: 'Relatório Básico PF',
+      description: 'Nome completo e processos judiciais',
+      icon: CreditCard,
+      color: 'green'
+    }
+  ];
 
   return (
     <div className="max-w-4xl mx-auto">
