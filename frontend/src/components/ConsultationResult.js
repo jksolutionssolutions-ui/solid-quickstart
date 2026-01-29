@@ -203,44 +203,50 @@ const ConsultationResult = ({ data }) => {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl metric-card" data-testid="score-card">
+        <Card className="metric-card metric-card-pink elegant-card" data-testid="score-card">
           <CardContent className="p-6">
             <div className="flex justify-between items-start mb-2">
-              <span className="text-xs font-medium uppercase tracking-wider text-slate-400">Score Médio</span>
-              <TrendingUp className="w-5 h-5 text-blue-400" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">Score Médio</span>
+              <TrendingUp className="w-5 h-5 text-pink-500" />
             </div>
-            <div className={`text-4xl font-bold font-mono ${getScoreColor(result.serasa?.score || 0)}`}>
-              {result.serasa?.score || 0}
+            <div className="crednet-score p-6 -mx-2">
+              <div className="score-number">
+                {result.serasa?.score || 0}
+              </div>
             </div>
-            <p className="text-xs text-slate-500 mt-2">de 1000 pontos</p>
+            <p className="text-xs text-gray-500 mt-2 text-center">de 1000 pontos</p>
           </CardContent>
         </Card>
 
-        <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl metric-card" data-testid="risk-card">
+        <Card className="metric-card metric-card-blue elegant-card" data-testid="risk-card">
           <CardContent className="p-6">
             <div className="flex justify-between items-start mb-2">
-              <span className="text-xs font-medium uppercase tracking-wider text-slate-400">Nível de Risco</span>
-              <AlertTriangle className="w-5 h-5 text-amber-400" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">Nível de Risco</span>
+              <AlertTriangle className="w-5 h-5 text-blue-500" />
             </div>
-            <div className="mt-2">
-              <span className={`inline-block px-3 py-1 rounded-full text-sm font-semibold border ${getRiskBadge(result.equifax?.risco_inadimplencia)}`}>
+            <div className="mt-4 text-center">
+              <span className={`inline-block px-4 py-2 rounded-full text-base font-bold ${
+                result.equifax?.risco_inadimplencia === 'Baixo' ? 'info-badge-success' :
+                result.equifax?.risco_inadimplencia === 'Médio' ? 'info-badge-warning' :
+                'info-badge-danger'
+              }`}>
                 {result.equifax?.risco_inadimplencia || "Médio"}
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-2">Classificação Equifax</p>
+            <p className="text-xs text-gray-500 mt-3 text-center">Classificação Equifax</p>
           </CardContent>
         </Card>
 
-        <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl metric-card" data-testid="debts-card">
+        <Card className="metric-card metric-card-green elegant-card" data-testid="debts-card">
           <CardContent className="p-6">
             <div className="flex justify-between items-start mb-2">
-              <span className="text-xs font-medium uppercase tracking-wider text-slate-400">Dívidas Totais</span>
-              <TrendingDown className="w-5 h-5 text-rose-400" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">Dívidas Totais</span>
+              <TrendingDown className="w-5 h-5 text-green-500" />
             </div>
-            <div className="text-2xl font-bold font-mono text-slate-100">
+            <div className="stat-value text-center mt-2">
               R$ {((result.serasa?.valor_dividas || 0) + (result.spc?.valor_restricoes || 0)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
             </div>
-            <p className="text-xs text-slate-500 mt-2">Serasa + SPC</p>
+            <p className="text-xs text-gray-500 mt-2 text-center">Serasa + SPC</p>
           </CardContent>
         </Card>
       </div>
