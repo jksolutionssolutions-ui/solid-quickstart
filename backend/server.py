@@ -860,6 +860,8 @@ def generate_pdf_report(consultation_data: Dict[str, Any], consultation_id: str)
     story.append(Paragraph(f"<i>Data de emissão: {datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M:%S')}</i>", small_style))
     
     doc.build(story)
+    buffer.seek(0)
+    return buffer
 
 # Auth routes
 @api_router.post("/auth/register")
