@@ -63,23 +63,26 @@ const ConsultationResult = ({ data }) => {
   return (
     <div className="space-y-6" data-testid="consultation-result">
       {/* Header with download button */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-xl border-2 border-pink-100 shadow-soft">
         <div>
-          <h2 className="font-heading text-3xl font-bold text-white mb-2">
-            Resultado da Consulta
+          <h2 className="font-heading text-4xl font-bold text-gray-800 mb-3">
+            Relatório de Crédito Completo
           </h2>
-          <div className="flex items-center gap-4 text-sm">
-            <span className="font-mono text-slate-300">{result.document_type}: {result.document}</span>
-            <span className="text-slate-500">•</span>
-            <span className="text-slate-400">{new Date(result.consulted_at).toLocaleString('pt-BR')}</span>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-pink-50 border border-pink-200">
+              <FileText className="w-4 h-4 text-pink-600" />
+              <span className="font-mono font-semibold text-gray-800">{result.document_type}: {result.document}</span>
+            </span>
+            <span className="text-gray-400">•</span>
+            <span className="text-gray-600">{new Date(result.consulted_at).toLocaleString('pt-BR')}</span>
           </div>
         </div>
         <Button
           onClick={handleDownloadPDF}
-          className="bg-blue-600 hover:bg-blue-700"
+          className="btn-pink h-12 px-6 rounded-lg"
           data-testid="download-pdf-button"
         >
-          <Download className="w-4 h-4 mr-2" />
+          <Download className="w-5 h-5 mr-2" />
           Baixar PDF
         </Button>
       </div>
