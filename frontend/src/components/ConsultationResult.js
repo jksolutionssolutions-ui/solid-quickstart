@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Download, CheckCircle2, AlertTriangle, XCircle, TrendingUp, TrendingDown, QrCode, Building2, Users } from "lucide-react";
-import QRCode from "qrcode.react";
+import { QRCodeCanvas } from "qrcode.react";
 import axios from "axios";
 import { useToast } from "@/hooks/use-toast";
 
