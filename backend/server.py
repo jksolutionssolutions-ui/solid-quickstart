@@ -1,72 +1,440 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.responses import StreamingResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional, Dict, Any
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+import bcrypt
+import jwt
+import requests
+import random
+import io
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
+from reportlab.lib import colors
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, PageBreak
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+import qrcode
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-# MongoDB connection
 mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
 app = FastAPI()
-
-# Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
+security = HTTPBearer()
 
+JWT_SECRET = os.environ.get('JWT_SECRET', 'projetodez-secret-key-2024-secure')
+JWT_ALGORITHM = 'HS256'
+JWT_EXPIRATION_HOURS = 24
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+# Models
+class UserRegister(BaseModel):
+    email: EmailStr
+    password: str
+    name: str
+    company: Optional[str] = None
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    email: str
+    name: str
+    company: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class ConsultationRequest(BaseModel):
+    document: str
+    document_type: str
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class ConsultationResult(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    document: str
+    document_type: str
+    result: Dict[str, Any]
+    consulted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+# Auth helpers
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+def verify_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
+
+def create_jwt_token(user_id: str, email: str) -> str:
+    payload = {
+        'user_id': user_id,
+        'email': email,
+        'exp': datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRATION_HOURS)
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        user = await db.users.find_one({'id': payload['user_id']}, {'_id': 0, 'password': 0})
+        if not user:
+            raise HTTPException(status_code=401, detail="Usuário não encontrado")
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token expirado")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Token inválido")
+
+# ReceitaWS integration
+def fetch_cnpj_data(cnpj: str) -> Dict[str, Any]:
+    try:
+        clean_cnpj = cnpj.replace('.', '').replace('/', '').replace('-', '')
+        response = requests.get(f'https://www.receitaws.com.br/v1/cnpj/{clean_cnpj}', timeout=10)
+        if response.status_code == 200:
+            data = response.json()
+            if data.get('status') != 'ERROR':
+                return data
+    except Exception as e:
+        logging.error(f"Erro ao consultar ReceitaWS: {e}")
+    return None
+
+# Simulate credit bureau data
+def generate_simulated_credit_data(document: str, document_type: str, real_cnpj_data: Optional[Dict] = None) -> Dict[str, Any]:
+    score = random.randint(0, 1000)
+    risk_level = "Baixo" if score > 700 else "Médio" if score > 400 else "Alto"
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+    name = real_cnpj_data.get('nome') if real_cnpj_data else f"Cliente {document[-4:]}"
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    serasa_data = {
+        "score": score,
+        "protestos": random.randint(0, 5),
+        "valor_protestos": round(random.uniform(0, 50000), 2),
+        "cheques_sem_fundos": random.randint(0, 3),
+        "dividas_vencidas": random.randint(0, 8),
+        "valor_dividas": round(random.uniform(0, 100000), 2),
+        "historico_pagamentos": {
+            "pontuais": random.randint(60, 100),
+            "atrasos": random.randint(0, 40),
+        }
+    }
+    
+    spc_data = {
+        "restricoes": random.randint(0, 4),
+        "valor_restricoes": round(random.uniform(0, 30000), 2),
+        "dividas_comerciais": [
+            {"credor": "Empresa X Ltda", "valor": round(random.uniform(1000, 15000), 2), "vencimento": "2024-06-15"},
+            {"credor": "Fornecedor Y S.A.", "valor": round(random.uniform(2000, 20000), 2), "vencimento": "2024-08-22"},
+        ] if random.random() > 0.5 else [],
+        "cheques_devolvidos": random.randint(0, 2),
+    }
+    
+    equifax_data = {
+        "risco_inadimplencia": risk_level,
+        "probabilidade_inadimplencia": round(random.uniform(0, 100), 2),
+        "dividas_bancarias": round(random.uniform(0, 80000), 2),
+        "limite_credito_sugerido": round(random.uniform(5000, 100000), 2),
+        "score_comportamental": random.randint(300, 850),
+    }
+    
+    quod_data = {
+        "score_credito": random.randint(0, 1000),
+        "inadimplencia_ativa": random.choice([True, False]),
+        "valor_inadimplencia": round(random.uniform(0, 40000), 2) if random.random() > 0.6 else 0,
+        "consultas_recentes": random.randint(5, 50),
+        "dividas_receita_federal": round(random.uniform(0, 150000), 2),
+    }
+    
+    recent_queries = [
+        {"empresa": f"Empresa {chr(65+i)} Ltda", "data": (datetime.now(timezone.utc) - timedelta(days=random.randint(1, 30))).isoformat()}
+        for i in range(min(10, random.randint(3, 10)))
+    ]
+    
+    result = {
+        "document": document,
+        "document_type": document_type,
+        "name": name,
+        "consulted_at": datetime.now(timezone.utc).isoformat(),
+        "serasa": serasa_data,
+        "spc": spc_data,
+        "equifax": equifax_data,
+        "quod": quod_data,
+        "recent_queries": recent_queries,
+    }
+    
+    if real_cnpj_data:
+        result["dados_cadastrais"] = {
+            "razao_social": real_cnpj_data.get('nome'),
+            "nome_fantasia": real_cnpj_data.get('fantasia'),
+            "cnpj": real_cnpj_data.get('cnpj'),
+            "situacao": real_cnpj_data.get('situacao'),
+            "abertura": real_cnpj_data.get('abertura'),
+            "capital_social": real_cnpj_data.get('capital_social'),
+            "atividade_principal": real_cnpj_data.get('atividade_principal', [{}])[0].get('text') if real_cnpj_data.get('atividade_principal') else None,
+            "endereco": f"{real_cnpj_data.get('logradouro')}, {real_cnpj_data.get('numero')} - {real_cnpj_data.get('bairro')}, {real_cnpj_data.get('municipio')}/{real_cnpj_data.get('uf')}",
+            "telefone": real_cnpj_data.get('telefone'),
+            "email": real_cnpj_data.get('email'),
+            "qsa": real_cnpj_data.get('qsa', []),
+        }
+    
+    return result
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+# PDF generation
+def generate_pdf_report(consultation_data: Dict[str, Any], consultation_id: str) -> io.BytesIO:
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=20*mm, bottomMargin=20*mm)
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle('CustomTitle', parent=styles['Heading1'], fontSize=20, textColor=colors.HexColor('#1e3a8a'), alignment=TA_CENTER, spaceAfter=20)
+    heading_style = ParagraphStyle('CustomHeading', parent=styles['Heading2'], fontSize=14, textColor=colors.HexColor('#3b82f6'), spaceAfter=10)
+    normal_style = styles['Normal']
     
-    return status_checks
+    story = []
+    
+    # Header
+    story.append(Paragraph("<b>Projetodez Soluções Inteligentes</b>", title_style))
+    story.append(Paragraph("Relatório de Análise de Crédito", heading_style))
+    story.append(Spacer(1, 10*mm))
+    
+    # Document info
+    doc_type = consultation_data.get('document_type', 'N/A')
+    document = consultation_data.get('document', 'N/A')
+    name = consultation_data.get('name', 'N/A')
+    consulted_at = consultation_data.get('consulted_at', datetime.now(timezone.utc).isoformat())
+    
+    info_data = [
+        ['Tipo de Documento:', doc_type],
+        ['Documento:', document],
+        ['Nome/Razão Social:', name],
+        ['Data da Consulta:', consulted_at[:19]],
+        ['ID da Consulta:', consultation_id],
+    ]
+    info_table = Table(info_data, colWidths=[60*mm, 110*mm])
+    info_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#e0e7ff')),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+    ]))
+    story.append(info_table)
+    story.append(Spacer(1, 10*mm))
+    
+    # Serasa section
+    serasa = consultation_data.get('serasa', {})
+    story.append(Paragraph("<b>Serasa - Análise de Crédito</b>", heading_style))
+    serasa_data = [
+        ['Score:', str(serasa.get('score', 0))],
+        ['Protestos:', str(serasa.get('protestos', 0))],
+        ['Valor Protestos:', f"R$ {serasa.get('valor_protestos', 0):,.2f}"],
+        ['Cheques sem Fundos:', str(serasa.get('cheques_sem_fundos', 0))],
+        ['Dívidas Vencidas:', str(serasa.get('dividas_vencidas', 0))],
+        ['Valor Dívidas:', f"R$ {serasa.get('valor_dividas', 0):,.2f}"],
+    ]
+    serasa_table = Table(serasa_data, colWidths=[80*mm, 90*mm])
+    serasa_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f1f5f9')),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+    ]))
+    story.append(serasa_table)
+    story.append(Spacer(1, 8*mm))
+    
+    # SPC section
+    spc = consultation_data.get('spc', {})
+    story.append(Paragraph("<b>SPC Brasil - Restrições Comerciais</b>", heading_style))
+    spc_data = [
+        ['Restrições:', str(spc.get('restricoes', 0))],
+        ['Valor Restrições:', f"R$ {spc.get('valor_restricoes', 0):,.2f}"],
+        ['Cheques Devolvidos:', str(spc.get('cheques_devolvidos', 0))],
+    ]
+    spc_table = Table(spc_data, colWidths=[80*mm, 90*mm])
+    spc_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f1f5f9')),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+    ]))
+    story.append(spc_table)
+    story.append(Spacer(1, 8*mm))
+    
+    # Equifax section
+    equifax = consultation_data.get('equifax', {})
+    story.append(Paragraph("<b>Equifax Boa Vista - Risco de Inadimplência</b>", heading_style))
+    equifax_data = [
+        ['Risco:', equifax.get('risco_inadimplencia', 'N/A')],
+        ['Probabilidade Inadimplência:', f"{equifax.get('probabilidade_inadimplencia', 0):.2f}%"],
+        ['Dívidas Bancárias:', f"R$ {equifax.get('dividas_bancarias', 0):,.2f}"],
+        ['Score Comportamental:', str(equifax.get('score_comportamental', 0))],
+    ]
+    equifax_table = Table(equifax_data, colWidths=[80*mm, 90*mm])
+    equifax_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f1f5f9')),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+    ]))
+    story.append(equifax_table)
+    story.append(Spacer(1, 8*mm))
+    
+    # Quod section
+    quod = consultation_data.get('quod', {})
+    story.append(Paragraph("<b>Quod - Análise Financeira</b>", heading_style))
+    quod_data = [
+        ['Score Crédito:', str(quod.get('score_credito', 0))],
+        ['Inadimplência Ativa:', 'Sim' if quod.get('inadimplencia_ativa') else 'Não'],
+        ['Valor Inadimplência:', f"R$ {quod.get('valor_inadimplencia', 0):,.2f}"],
+        ['Dívidas Receita Federal:', f"R$ {quod.get('dividas_receita_federal', 0):,.2f}"],
+    ]
+    quod_table = Table(quod_data, colWidths=[80*mm, 90*mm])
+    quod_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f1f5f9')),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+    ]))
+    story.append(quod_table)
+    story.append(Spacer(1, 10*mm))
+    
+    # QR Code
+    qr = qrcode.QRCode(version=1, box_size=10, border=2)
+    qr.add_data(f"projetodez-consulta-{consultation_id}")
+    qr.make(fit=True)
+    qr_img = qr.make_image(fill_color="black", back_color="white")
+    qr_buffer = io.BytesIO()
+    qr_img.save(qr_buffer, format='PNG')
+    qr_buffer.seek(0)
+    
+    story.append(Paragraph("<b>Validação do Documento</b>", heading_style))
+    story.append(Paragraph("Escaneie o QR Code abaixo para validar a autenticidade deste relatório:", normal_style))
+    story.append(Spacer(1, 5*mm))
+    
+    qr_image = Image(qr_buffer, width=40*mm, height=40*mm)
+    story.append(qr_image)
+    story.append(Spacer(1, 5*mm))
+    story.append(Paragraph(f"<i>ID de Validação: {consultation_id}</i>", normal_style))
+    
+    doc.build(story)
+    buffer.seek(0)
+    return buffer
 
-# Include the router in the main app
+# Auth routes
+@api_router.post("/auth/register")
+async def register(user_data: UserRegister):
+    existing = await db.users.find_one({'email': user_data.email}, {'_id': 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email já cadastrado")
+    
+    user = User(
+        email=user_data.email,
+        name=user_data.name,
+        company=user_data.company
+    )
+    
+    user_dict = user.model_dump()
+    user_dict['password'] = hash_password(user_data.password)
+    user_dict['created_at'] = user_dict['created_at'].isoformat()
+    
+    await db.users.insert_one(user_dict)
+    
+    token = create_jwt_token(user.id, user.email)
+    return {"token": token, "user": user.model_dump()}
+
+@api_router.post("/auth/login")
+async def login(credentials: UserLogin):
+    user = await db.users.find_one({'email': credentials.email}, {'_id': 0})
+    if not user or not verify_password(credentials.password, user['password']):
+        raise HTTPException(status_code=401, detail="Email ou senha inválidos")
+    
+    token = create_jwt_token(user['id'], user['email'])
+    user_data = {k: v for k, v in user.items() if k != 'password'}
+    
+    return {"token": token, "user": user_data}
+
+@api_router.get("/auth/me")
+async def get_me(current_user = Depends(get_current_user)):
+    return current_user
+
+# Consultation routes
+@api_router.post("/consult")
+async def consult_document(request: ConsultationRequest, current_user = Depends(get_current_user)):
+    document = request.document.replace('.', '').replace('/', '').replace('-', '')
+    
+    real_cnpj_data = None
+    if request.document_type == 'CNPJ':
+        real_cnpj_data = fetch_cnpj_data(document)
+    
+    result = generate_simulated_credit_data(document, request.document_type, real_cnpj_data)
+    
+    consultation = ConsultationResult(
+        user_id=current_user['id'],
+        document=document,
+        document_type=request.document_type,
+        result=result
+    )
+    
+    consultation_dict = consultation.model_dump()
+    consultation_dict['consulted_at'] = consultation_dict['consulted_at'].isoformat()
+    
+    await db.consultations.insert_one(consultation_dict)
+    
+    return consultation.model_dump()
+
+@api_router.get("/history")
+async def get_history(current_user = Depends(get_current_user)):
+    consultations = await db.consultations.find(
+        {'user_id': current_user['id']},
+        {'_id': 0}
+    ).sort('consulted_at', -1).to_list(100)
+    
+    return consultations
+
+@api_router.get("/consultation/{consultation_id}")
+async def get_consultation(consultation_id: str, current_user = Depends(get_current_user)):
+    consultation = await db.consultations.find_one(
+        {'id': consultation_id, 'user_id': current_user['id']},
+        {'_id': 0}
+    )
+    
+    if not consultation:
+        raise HTTPException(status_code=404, detail="Consulta não encontrada")
+    
+    return consultation
+
+@api_router.get("/download-pdf/{consultation_id}")
+async def download_pdf(consultation_id: str, current_user = Depends(get_current_user)):
+    consultation = await db.consultations.find_one(
+        {'id': consultation_id, 'user_id': current_user['id']},
+        {'_id': 0}
+    )
+    
+    if not consultation:
+        raise HTTPException(status_code=404, detail="Consulta não encontrada")
+    
+    pdf_buffer = generate_pdf_report(consultation['result'], consultation_id)
+    
+    return StreamingResponse(
+        pdf_buffer,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f"attachment; filename=relatorio_{consultation_id}.pdf"}
+    )
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +445,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
