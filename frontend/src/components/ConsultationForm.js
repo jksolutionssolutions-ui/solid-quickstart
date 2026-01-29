@@ -46,30 +46,30 @@ const ConsultationForm = ({ onConsult, isLoading }) => {
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-8">
-        <h2 className="font-heading text-3xl font-bold text-white mb-2">
+        <h2 className="font-heading text-4xl font-bold text-gray-800 mb-3">
           Consulta de Crédito
         </h2>
-        <p className="text-slate-400">
+        <p className="text-gray-600 text-lg">
           Consulte CPF ou CNPJ e obtenha relatório completo dos principais birôs de crédito
         </p>
       </div>
 
-      <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl shadow-2xl">
-        <CardHeader>
-          <CardTitle className="text-slate-50 flex items-center gap-2">
-            <Search className="w-6 h-6 text-blue-500" />
+      <Card className="border-2 border-pink-100 shadow-soft-lg elegant-card">
+        <CardHeader className="border-b border-pink-50 bg-gradient-to-r from-pink-50 to-white">
+          <CardTitle className="text-gray-800 flex items-center gap-2 text-2xl">
+            <Search className="w-7 h-7 text-pink-500" />
             Nova Consulta
           </CardTitle>
-          <CardDescription>Selecione o tipo de documento e informe o número</CardDescription>
+          <CardDescription className="text-gray-600 text-base">Selecione o tipo de documento e informe o número</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-6">
           <Tabs value={documentType} onValueChange={(v) => { setDocumentType(v); setDocument(''); }} className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-6" data-testid="document-type-tabs">
-              <TabsTrigger value="CPF" data-testid="cpf-tab">
+            <TabsList className="grid w-full grid-cols-2 mb-6 bg-pink-50 border-2 border-pink-100 p-1.5" data-testid="document-type-tabs">
+              <TabsTrigger value="CPF" data-testid="cpf-tab" className="tab-modern rounded-lg py-3 font-semibold">
                 <CreditCard className="w-4 h-4 mr-2" />
                 CPF
               </TabsTrigger>
-              <TabsTrigger value="CNPJ" data-testid="cnpj-tab">
+              <TabsTrigger value="CNPJ" data-testid="cnpj-tab" className="tab-modern rounded-lg py-3 font-semibold">
                 <Building2 className="w-4 h-4 mr-2" />
                 CNPJ
               </TabsTrigger>
@@ -78,7 +78,7 @@ const ConsultationForm = ({ onConsult, isLoading }) => {
             <form onSubmit={handleSubmit} className="space-y-6">
               <TabsContent value="CPF" className="mt-0">
                 <div className="space-y-2">
-                  <Label htmlFor="cpf-input" className="text-slate-300 text-base">
+                  <Label htmlFor="cpf-input" className="text-gray-700 text-base font-semibold">
                     Número do CPF
                   </Label>
                   <Input
@@ -89,15 +89,15 @@ const ConsultationForm = ({ onConsult, isLoading }) => {
                     value={document}
                     onChange={handleDocumentChange}
                     required
-                    className="bg-slate-800 border-slate-700 text-slate-100 h-12 text-lg font-mono"
+                    className="input-elegant h-14 text-lg font-mono"
                   />
-                  <p className="text-xs text-slate-500">Digite apenas números, a formatação será automática</p>
+                  <p className="text-xs text-gray-500">Digite apenas números, a formatação será automática</p>
                 </div>
               </TabsContent>
 
               <TabsContent value="CNPJ" className="mt-0">
                 <div className="space-y-2">
-                  <Label htmlFor="cnpj-input" className="text-slate-300 text-base">
+                  <Label htmlFor="cnpj-input" className="text-gray-700 text-base font-semibold">
                     Número do CNPJ
                   </Label>
                   <Input
@@ -108,15 +108,15 @@ const ConsultationForm = ({ onConsult, isLoading }) => {
                     value={document}
                     onChange={handleDocumentChange}
                     required
-                    className="bg-slate-800 border-slate-700 text-slate-100 h-12 text-lg font-mono"
+                    className="input-elegant h-14 text-lg font-mono"
                   />
-                  <p className="text-xs text-slate-500">Digite apenas números, a formatação será automática</p>
+                  <p className="text-xs text-gray-500">Digite apenas números, a formatação será automática</p>
                 </div>
               </TabsContent>
 
               <Button
                 type="submit"
-                className="w-full bg-blue-600 hover:bg-blue-700 h-12 text-base"
+                className="w-full btn-pink h-14 text-lg rounded-lg"
                 disabled={isLoading || !document}
                 data-testid="consult-submit-button"
               >
@@ -137,11 +137,18 @@ const ConsultationForm = ({ onConsult, isLoading }) => {
         </CardContent>
       </Card>
 
-      <div className="mt-6 p-4 rounded-lg bg-blue-950/30 border border-blue-800/30">
-        <p className="text-sm text-blue-300">
-          <strong>Informação:</strong> As consultas de CNPJ utilizam dados reais da Receita Federal. 
-          As informações de crédito são simuladas para demonstração.
-        </p>
+      <div className="mt-6 p-5 rounded-xl bg-white border-2 border-blue-100 shadow-soft">
+        <div className="flex items-start gap-3">
+          <div className="p-2 rounded-lg bg-blue-50">
+            <Search className="w-5 h-5 text-blue-500" />
+          </div>
+          <div>
+            <p className="text-sm text-gray-700 leading-relaxed">
+              <strong className="text-gray-800 font-semibold">Informação:</strong> As consultas de CNPJ utilizam dados reais da Receita Federal (ReceitaWS). 
+              CPF é validado pela API do Ministério da Saúde. As informações de crédito dos birôs são simuladas para demonstração.
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );
