@@ -617,7 +617,251 @@ def generate_simulated_credit_data(document: str, document_type: str, report_typ
 # PDF generation
 def generate_pdf_report(consultation_data: Dict[str, Any], consultation_id: str) -> io.BytesIO:
     buffer = io.BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=20*mm, bottomMargin=20*mm)
+    doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=15*mm, bottomMargin=15*mm, leftMargin=15*mm, rightMargin=15*mm)
+    
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle('CustomTitle', parent=styles['Heading1'], fontSize=22, textColor=colors.HexColor('#ec4899'), alignment=TA_CENTER, spaceAfter=15, fontName='Helvetica-Bold')
+    heading_style = ParagraphStyle('CustomHeading', parent=styles['Heading2'], fontSize=13, textColor=colors.HexColor('#ec4899'), spaceAfter=8, fontName='Helvetica-Bold')
+    subheading_style = ParagraphStyle('SubHeading', parent=styles['Heading3'], fontSize=11, textColor=colors.HexColor('#6b7280'), spaceAfter=6, fontName='Helvetica-Bold')
+    normal_style = styles['Normal']
+    small_style = ParagraphStyle('Small', parent=styles['Normal'], fontSize=8, textColor=colors.HexColor('#6b7280'))
+    
+    story = []
+    
+    # Header
+    story.append(Paragraph("<b>Projetodez Soluções Inteligentes</b>", title_style))
+    
+    report_type = consultation_data.get('report_type', 'avancado_pj')
+    report_names = {
+        'avancado_pj': 'Relatório Avançado PJ - Completo',
+        'basico_pj': 'Relatório Básico PJ - Essencial',
+        'avancado_pf': 'Relatório Avançado PF - Completo',
+        'basico_pf': 'Relatório Básico PF - Essencial'
+    }
+    story.append(Paragraph(f"<b>{report_names.get(report_type, 'Relatório de Crédito')}</b>", subheading_style))
+    story.append(Spacer(1, 8*mm))
+    
+    # Document info
+    doc_type = consultation_data.get('document_type', 'N/A')
+    document = consultation_data.get('document', 'N/A')
+    name = consultation_data.get('name', 'N/A')
+    consulted_at = consultation_data.get('consulted_at', datetime.now(timezone.utc).isoformat())
+    
+    info_data = [
+        ['Tipo:', doc_type],
+        ['Documento:', document],
+        ['Nome/Razão Social:', name],
+        ['Data Consulta:', consulted_at[:19]],
+        ['ID:', consultation_id[:12]],
+    ]
+    info_table = Table(info_data, colWidths=[35*mm, 145*mm])
+    info_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#fce7f3')),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
+        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 9),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+        ('TOPPADDING', (0, 0), (-1, -1), 6),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#f9a8d4')),
+    ]))
+    story.append(info_table)
+    story.append(Spacer(1, 8*mm))
+    
+    # Dados Cadastrais
+    dados_cadastrais = consultation_data.get('dados_cadastrais', {})
+    if dados_cadastrais:
+        story.append(Paragraph("<b>DADOS CADASTRAIS</b>", heading_style))
+        
+        if dados_cadastrais.get('tipo') == 'CNPJ':
+            cadastro_data = [
+                ['Razão Social:', dados_cadastrais.get('razao_social', '-')],
+                ['Nome Fantasia:', dados_cadastrais.get('nome_fantasia', '-')],
+                ['CNPJ:', dados_cadastrais.get('cnpj', '-')],
+                ['Situação:', dados_cadastrais.get('situacao', '-')],
+                ['Data Abertura:', dados_cadastrais.get('abertura', '-')],
+                ['Capital Social:', dados_cadastrais.get('capital_social', '-')],
+            ]
+            if report_type == 'avancado_pj':
+                cadastro_data.extend([
+                    ['Telefone:', dados_cadastrais.get('telefone', '-')],
+                    ['Email:', dados_cadastrais.get('email', '-')],
+                ])
+        else:  # CPF
+            cadastro_data = [
+                ['Nome Completo:', dados_cadastrais.get('nome', '-')],
+                ['CPF:', dados_cadastrais.get('cpf', '-')],
+            ]
+            if report_type == 'avancado_pf':
+                cadastro_data.extend([
+                    ['Data Nascimento:', dados_cadastrais.get('data_nascimento', '-')],
+                    ['Idade:', f"{dados_cadastrais.get('idade', '-')} anos"],
+                    ['Nome da Mãe:', dados_cadastrais.get('nome_mae', '-')],
+                    ['Endereço:', dados_cadastrais.get('endereco', '-')],
+                    ['Telefone:', dados_cadastrais.get('telefone', '-')],
+                    ['Email:', dados_cadastrais.get('email', '-')],
+                ])
+        
+        cadastro_table = Table(cadastro_data, colWidths=[45*mm, 135*mm])
+        cadastro_table.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#fef3f9')),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#f9a8d4')),
+            ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+            ('FONTSIZE', (0, 0), (-1, -1), 8),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+            ('TOPPADDING', (0, 0), (-1, -1), 5),
+        ]))
+        story.append(cadastro_table)
+        
+        # QSA para PJ
+        if dados_cadastrais.get('tipo') == 'CNPJ' and dados_cadastrais.get('qsa'):
+            story.append(Spacer(1, 4*mm))
+            story.append(Paragraph("<b>Quadro Societário</b>", subheading_style))
+            for socio in dados_cadastrais['qsa'][:5]:  # Primeiros 5 sócios
+                story.append(Paragraph(f"• <b>{socio.get('nome', '-')}</b> - {socio.get('qual', '-')}", small_style))
+        
+        story.append(Spacer(1, 6*mm))
+    
+    # Processos Judiciais
+    processos = consultation_data.get('processos_judiciais', [])
+    if processos:
+        story.append(Paragraph("<b>PROCESSOS JUDICIAIS</b>", heading_style))
+        story.append(Paragraph(f"Total de {len(processos)} processo(s) encontrado(s)", small_style))
+        story.append(Spacer(1, 3*mm))
+        
+        for processo in processos[:5]:  # Primeiros 5 processos
+            processo_data = [
+                ['Nº Processo:', processo.get('numero_processo', '-')],
+                ['Tipo:', processo.get('tipo', '-')],
+                ['Vara:', processo.get('vara', '-')],
+                ['Valor Causa:', f"R$ {processo.get('valor_causa', 0):,.2f}"],
+                ['Situação:', processo.get('situacao', '-')],
+                ['Distribuição:', processo.get('data_distribuicao', '-')],
+            ]
+            processo_table = Table(processo_data, colWidths=[35*mm, 145*mm])
+            processo_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#fef9f3')),
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#fed7aa')),
+                ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, -1), 7),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+                ('TOPPADDING', (0, 0), (-1, -1), 4),
+            ]))
+            story.append(processo_table)
+            story.append(Spacer(1, 3*mm))
+        
+        story.append(Spacer(1, 3*mm))
+    
+    # Apenas para relatórios avançados
+    if 'avancado' in report_type:
+        # Serasa section
+        serasa = consultation_data.get('serasa', {})
+        if serasa:
+            story.append(Paragraph("<b>SERASA - ANÁLISE DE CRÉDITO</b>", heading_style))
+            serasa_data = [
+                ['Score:', str(serasa.get('score', 0))],
+                ['Protestos:', str(serasa.get('protestos', 0))],
+                ['Valor Protestos:', f"R$ {serasa.get('valor_protestos', 0):,.2f}"],
+                ['Dívidas Vencidas:', str(serasa.get('dividas_vencidas', 0))],
+                ['Valor Dívidas:', f"R$ {serasa.get('valor_dividas', 0):,.2f}"],
+            ]
+            serasa_table = Table(serasa_data, colWidths=[50*mm, 130*mm])
+            serasa_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f3f4f6')),
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+                ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, -1), 8),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+            ]))
+            story.append(serasa_table)
+            story.append(Spacer(1, 6*mm))
+        
+        # Protestos CenProt
+        cenprot = consultation_data.get('cenprot', {})
+        if cenprot and cenprot.get('total_protestos', 0) > 0:
+            story.append(Paragraph("<b>CENPROT - PROTESTOS</b>", heading_style))
+            story.append(Paragraph(f"Total: {cenprot['total_protestos']} protesto(s) - Valor: R$ {cenprot['valor_total']:,.2f}", small_style))
+            story.append(Spacer(1, 3*mm))
+            
+            for protesto in cenprot.get('protestos', [])[:3]:
+                protesto_data = [
+                    ['Cartório:', protesto.get('cartorio', '-')],
+                    ['Data:', protesto.get('data_protesto', '-')],
+                    ['Valor:', f"R$ {protesto.get('valor', 0):,.2f}"],
+                    ['Tipo:', protesto.get('tipo_titulo', '-')],
+                ]
+                protesto_table = Table(protesto_data, colWidths=[35*mm, 145*mm])
+                protesto_table.setStyle(TableStyle([
+                    ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#fef2f2')),
+                    ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#fca5a5')),
+                    ('FONTSIZE', (0, 0), (-1, -1), 7),
+                    ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+                ]))
+                story.append(protesto_table)
+                story.append(Spacer(1, 2*mm))
+            
+            story.append(Spacer(1, 4*mm))
+        
+        # Histórico Comercial (PJ)
+        historico = consultation_data.get('historico_comercial', {})
+        if historico and report_type == 'avancado_pj':
+            story.append(Paragraph("<b>HISTÓRICO COMERCIAL</b>", heading_style))
+            hist_data = [
+                ['Total Pagamentos:', str(historico.get('total_pagamentos', 0))],
+                ['Pagamentos em Dia:', str(historico.get('pagamentos_em_dia', 0))],
+                ['Pagamentos Atrasados:', str(historico.get('pagamentos_atraso', 0))],
+                ['% Pontualidade:', f"{historico.get('percentual_pontualidade', 0):.1f}%"],
+            ]
+            hist_table = Table(hist_data, colWidths=[50*mm, 130*mm])
+            hist_table.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#eff6ff')),
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#93c5fd')),
+                ('FONTSIZE', (0, 0), (-1, -1), 8),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 5),
+            ]))
+            story.append(hist_table)
+            story.append(Spacer(1, 6*mm))
+        
+        # Últimas Consultas
+        recent_queries = consultation_data.get('recent_queries', [])
+        if recent_queries:
+            story.append(Paragraph("<b>ÚLTIMAS 20 CONSULTAS AO DOCUMENTO</b>", heading_style))
+            story.append(Paragraph(f"Total de {len(recent_queries)} consulta(s) nos últimos 90 dias", small_style))
+            story.append(Spacer(1, 3*mm))
+            
+            for query in recent_queries[:10]:  # Primeiras 10
+                data_consulta = query.get('data', '')[:10]
+                story.append(Paragraph(f"• {query.get('empresa', '-')} - {data_consulta} - {query.get('tipo_consulta', '')}", small_style))
+            
+            story.append(Spacer(1, 6*mm))
+    
+    # QR Code
+    story.append(PageBreak())
+    qr = qrcode.QRCode(version=1, box_size=10, border=2)
+    qr.add_data(f"projetodez-consulta-{consultation_id}")
+    qr.make(fit=True)
+    qr_img = qr.make_image(fill_color="black", back_color="white")
+    qr_buffer = io.BytesIO()
+    qr_img.save(qr_buffer, format='PNG')
+    qr_buffer.seek(0)
+    
+    story.append(Paragraph("<b>VALIDAÇÃO DO DOCUMENTO</b>", heading_style))
+    story.append(Paragraph("Escaneie o QR Code abaixo para validar a autenticidade deste relatório:", normal_style))
+    story.append(Spacer(1, 5*mm))
+    
+    qr_image = Image(qr_buffer, width=50*mm, height=50*mm)
+    story.append(qr_image)
+    story.append(Spacer(1, 3*mm))
+    story.append(Paragraph(f"<i>ID de Validação: {consultation_id}</i>", small_style))
+    story.append(Spacer(1, 10*mm))
+    
+    # Footer
+    story.append(Paragraph("<i>Documento gerado por Projetodez Soluções Inteligentes</i>", small_style))
+    story.append(Paragraph(f"<i>Data de emissão: {datetime.now(timezone.utc).strftime('%d/%m/%Y %H:%M:%S')}</i>", small_style))
+    
+    doc.build(story)
+    buffer.seek(0)
+    return buffer
     
     styles = getSampleStyleSheet()
     title_style = ParagraphStyle('CustomTitle', parent=styles['Heading1'], fontSize=20, textColor=colors.HexColor('#1e3a8a'), alignment=TA_CENTER, spaceAfter=20)
