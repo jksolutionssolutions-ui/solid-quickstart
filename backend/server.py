@@ -61,6 +61,7 @@ class User(BaseModel):
 class ConsultationRequest(BaseModel):
     document: str
     document_type: str
+    report_type: str  # 'avancado_pj', 'basico_pj', 'avancado_pf', 'basico_pf'
 
 class ConsultationResult(BaseModel):
     model_config = ConfigDict(extra="ignore")
