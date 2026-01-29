@@ -84,28 +84,30 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background font-sans antialiased">
+    <div className="min-h-screen main-layout font-sans antialiased">
       {/* Header */}
-      <header className="sticky top-0 z-40 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="crednet-header sticky top-0 z-40 w-full">
         <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-8">
           <div className="flex items-center gap-3">
-            <FileText className="w-8 h-8 text-blue-500" />
+            <div className="p-2 rounded-xl bg-pink-50 border-2 border-pink-200">
+              <FileText className="w-7 h-7 text-pink-500" />
+            </div>
             <div>
-              <h1 className="font-heading text-xl font-bold text-white">Projetodez</h1>
-              <p className="text-xs text-slate-400">Soluções Inteligentes</p>
+              <h1 className="font-heading text-xl font-bold text-gray-800">Projetodez</h1>
+              <p className="text-xs text-pink-600 font-semibold">Soluções Inteligentes</p>
             </div>
           </div>
           
           <div className="flex items-center gap-4">
             <div className="text-right hidden md:block">
-              <p className="text-sm text-slate-300">{user?.name}</p>
-              <p className="text-xs text-slate-500">{user?.email}</p>
+              <p className="text-sm text-gray-800 font-semibold">{user?.name}</p>
+              <p className="text-xs text-gray-500">{user?.email}</p>
             </div>
             <Button
               variant="outline"
               size="sm"
               onClick={handleLogout}
-              className="border-slate-700 hover:bg-slate-800"
+              className="border-2 border-pink-200 hover:bg-pink-50 text-gray-700 font-semibold"
               data-testid="logout-button"
             >
               <LogOut className="w-4 h-4 mr-2" />
@@ -116,13 +118,15 @@ const Dashboard = () => {
       </header>
 
       {/* Navigation */}
-      <div className="border-b border-border/40 bg-slate-900/50">
+      <div className="border-b border-pink-100 bg-white shadow-sm">
         <div className="container mx-auto px-4 md:px-8">
-          <nav className="flex gap-6 py-4">
+          <nav className="flex gap-4 py-3">
             <button
               onClick={() => setActiveView('consult')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
-                activeView === 'consult' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold transition-all ${
+                activeView === 'consult' 
+                  ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-soft' 
+                  : 'text-gray-600 hover:text-pink-600 hover:bg-pink-50'
               }`}
               data-testid="consult-nav-button"
             >
@@ -131,8 +135,10 @@ const Dashboard = () => {
             </button>
             <button
               onClick={handleViewHistory}
-              className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
-                activeView === 'history' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold transition-all ${
+                activeView === 'history' 
+                  ? 'bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-soft' 
+                  : 'text-gray-600 hover:text-pink-600 hover:bg-pink-50'
               }`}
               data-testid="history-nav-button"
             >
