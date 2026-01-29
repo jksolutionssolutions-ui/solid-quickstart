@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Shield, Lock, Mail, User, Building2 } from "lucide-react";
+import { Shield, Lock, Mail, User, Building2, Sparkles, TrendingUp, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -78,190 +78,228 @@ const Login = () => {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 h-screen w-full overflow-hidden">
-      {/* Left Panel - Login Form */}
-      <div className="flex flex-col justify-center px-8 md:px-20 lg:px-32 bg-slate-950 relative z-10">
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-6">
-            <Shield className="w-10 h-10 text-blue-500" />
+    <div className="min-h-screen animated-background flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Floating elements */}
+      <div className="absolute top-20 left-10 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-float"></div>
+      <div className="absolute bottom-20 right-10 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-float" style={{animationDelay: '1s'}}></div>
+      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-float" style={{animationDelay: '2s'}}></div>
+
+      <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-center relative z-10">
+        {/* Left side - Info */}
+        <div className="text-white space-y-6 lg:pr-12">
+          <div className="flex items-center gap-3 mb-8">
+            <div className="p-3 rounded-xl bg-white/20 backdrop-blur-lg animate-pulse-glow">
+              <Shield className="w-10 h-10 text-white icon-float" />
+            </div>
             <div>
-              <h1 className="font-heading text-3xl font-bold text-white">Projetodez</h1>
-              <p className="text-slate-400 text-sm">Soluções Inteligentes</p>
+              <h1 className="font-heading text-4xl font-black">Projetodez</h1>
+              <p className="text-white/80 text-lg font-semibold">Soluções Inteligentes</p>
             </div>
           </div>
-          <h2 className="font-heading text-2xl font-semibold text-slate-50 mb-2">
-            Análise de Crédito Profissional
+          
+          <h2 className="font-heading text-5xl font-black leading-tight">
+            Análise de Crédito
+            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-pink-200 to-purple-200">
+              Completa e Segura
+            </span>
           </h2>
-          <p className="text-slate-400">
-            Acesse informações completas de crédito com segurança e confiabilidade
+          
+          <p className="text-xl text-white/90 leading-relaxed">
+            Consulte CPF e CNPJ com dados reais da Receita Federal, protestos do CenProt e informações de crédito do Serasa
           </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-6">
+            <div className="flex items-start gap-3 p-4 rounded-xl bg-white/10 backdrop-blur-lg border border-white/20">
+              <CheckCircle className="w-6 h-6 text-green-300 flex-shrink-0 mt-1" />
+              <div>
+                <h3 className="font-bold text-white">Dados Reais</h3>
+                <p className="text-sm text-white/80">ReceitaWS oficial</p>
+              </div>
+            </div>
+            
+            <div className="flex items-start gap-3 p-4 rounded-xl bg-white/10 backdrop-blur-lg border border-white/20">
+              <TrendingUp className="w-6 h-6 text-blue-300 flex-shrink-0 mt-1" />
+              <div>
+                <h3 className="font-bold text-white">Score Completo</h3>
+                <p className="text-sm text-white/80">4 birôs de crédito</p>
+              </div>
+            </div>
+            
+            <div className="flex items-start gap-3 p-4 rounded-xl bg-white/10 backdrop-blur-lg border border-white/20">
+              <Sparkles className="w-6 h-6 text-purple-300 flex-shrink-0 mt-1" />
+              <div>
+                <h3 className="font-bold text-white">Protestos</h3>
+                <p className="text-sm text-white/80">Integração CenProt</p>
+              </div>
+            </div>
+            
+            <div className="flex items-start gap-3 p-4 rounded-xl bg-white/10 backdrop-blur-lg border border-white/20">
+              <Shield className="w-6 h-6 text-pink-300 flex-shrink-0 mt-1" />
+              <div>
+                <h3 className="font-bold text-white">100% Seguro</h3>
+                <p className="text-sm text-white/80">Criptografia ponta a ponta</p>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <Tabs defaultValue="login" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-6" data-testid="auth-tabs">
-            <TabsTrigger value="login" data-testid="login-tab">Login</TabsTrigger>
-            <TabsTrigger value="register" data-testid="register-tab">Criar Conta</TabsTrigger>
-          </TabsList>
+        {/* Right side - Login form */}
+        <div className="w-full">
+          <Tabs defaultValue="login" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-6 bg-white/10 backdrop-blur-lg border border-white/20 p-1" data-testid="auth-tabs">
+              <TabsTrigger 
+                value="login" 
+                data-testid="login-tab"
+                className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white font-semibold"
+              >
+                Login
+              </TabsTrigger>
+              <TabsTrigger 
+                value="register" 
+                data-testid="register-tab"
+                className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white font-semibold"
+              >
+                Criar Conta
+              </TabsTrigger>
+            </TabsList>
 
-          <TabsContent value="login">
-            <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl">
-              <CardHeader>
-                <CardTitle className="text-slate-50">Entrar na sua conta</CardTitle>
-                <CardDescription>Digite suas credenciais para acessar</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleLogin} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="login-email" className="text-slate-300">
-                      <Mail className="w-4 h-4 inline mr-2" />
-                      Email
-                    </Label>
-                    <Input
-                      id="login-email"
-                      data-testid="login-email-input"
-                      type="email"
-                      placeholder="seu@email.com"
-                      value={loginData.email}
-                      onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                      required
-                      className="bg-slate-800 border-slate-700 text-slate-100"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="login-password" className="text-slate-300">
-                      <Lock className="w-4 h-4 inline mr-2" />
-                      Senha
-                    </Label>
-                    <Input
-                      id="login-password"
-                      data-testid="login-password-input"
-                      type="password"
-                      placeholder="••••••••"
-                      value={loginData.password}
-                      onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-                      required
-                      className="bg-slate-800 border-slate-700 text-slate-100"
-                    />
-                  </div>
-                  <Button 
-                    type="submit" 
-                    className="w-full bg-blue-600 hover:bg-blue-700"
-                    disabled={isLoading}
-                    data-testid="login-submit-button"
-                  >
-                    {isLoading ? "Entrando..." : "Entrar"}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-          </TabsContent>
+            <TabsContent value="login">
+              <Card className="border-2 border-white/20 bg-white/10 backdrop-blur-xl vibrant-card">
+                <CardHeader>
+                  <CardTitle className="text-white text-2xl font-bold">Entrar na sua conta</CardTitle>
+                  <CardDescription className="text-white/80">Digite suas credenciais para acessar</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleLogin} className="space-y-5">
+                    <div className="space-y-2">
+                      <Label htmlFor="login-email" className="text-white font-semibold flex items-center gap-2">
+                        <Mail className="w-4 h-4" />
+                        Email
+                      </Label>
+                      <Input
+                        id="login-email"
+                        data-testid="login-email-input"
+                        type="email"
+                        placeholder="seu@email.com"
+                        value={loginData.email}
+                        onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
+                        required
+                        className="bg-white/20 border-white/30 text-white placeholder:text-white/60 focus:border-purple-400 focus:ring-purple-400 h-12 input-vibrant"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="login-password" className="text-white font-semibold flex items-center gap-2">
+                        <Lock className="w-4 h-4" />
+                        Senha
+                      </Label>
+                      <Input
+                        id="login-password"
+                        data-testid="login-password-input"
+                        type="password"
+                        placeholder="••••••••"
+                        value={loginData.password}
+                        onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
+                        required
+                        className="bg-white/20 border-white/30 text-white placeholder:text-white/60 focus:border-purple-400 focus:ring-purple-400 h-12 input-vibrant"
+                      />
+                    </div>
+                    <Button 
+                      type="submit" 
+                      className="w-full h-12 text-base font-bold btn-vibrant"
+                      disabled={isLoading}
+                      data-testid="login-submit-button"
+                    >
+                      {isLoading ? "Entrando..." : "Entrar"}
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            </TabsContent>
 
-          <TabsContent value="register">
-            <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl">
-              <CardHeader>
-                <CardTitle className="text-slate-50">Criar nova conta</CardTitle>
-                <CardDescription>Cadastre-se para começar a consultar</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleRegister} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="register-name" className="text-slate-300">
-                      <User className="w-4 h-4 inline mr-2" />
-                      Nome Completo
-                    </Label>
-                    <Input
-                      id="register-name"
-                      data-testid="register-name-input"
-                      type="text"
-                      placeholder="Seu nome"
-                      value={registerData.name}
-                      onChange={(e) => setRegisterData({ ...registerData, name: e.target.value })}
-                      required
-                      className="bg-slate-800 border-slate-700 text-slate-100"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="register-email" className="text-slate-300">
-                      <Mail className="w-4 h-4 inline mr-2" />
-                      Email
-                    </Label>
-                    <Input
-                      id="register-email"
-                      data-testid="register-email-input"
-                      type="email"
-                      placeholder="seu@email.com"
-                      value={registerData.email}
-                      onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
-                      required
-                      className="bg-slate-800 border-slate-700 text-slate-100"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="register-company" className="text-slate-300">
-                      <Building2 className="w-4 h-4 inline mr-2" />
-                      Empresa (opcional)
-                    </Label>
-                    <Input
-                      id="register-company"
-                      data-testid="register-company-input"
-                      type="text"
-                      placeholder="Nome da empresa"
-                      value={registerData.company}
-                      onChange={(e) => setRegisterData({ ...registerData, company: e.target.value })}
-                      className="bg-slate-800 border-slate-700 text-slate-100"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="register-password" className="text-slate-300">
-                      <Lock className="w-4 h-4 inline mr-2" />
-                      Senha
-                    </Label>
-                    <Input
-                      id="register-password"
-                      data-testid="register-password-input"
-                      type="password"
-                      placeholder="••••••••"
-                      value={registerData.password}
-                      onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
-                      required
-                      className="bg-slate-800 border-slate-700 text-slate-100"
-                    />
-                  </div>
-                  <Button 
-                    type="submit" 
-                    className="w-full bg-blue-600 hover:bg-blue-700"
-                    disabled={isLoading}
-                    data-testid="register-submit-button"
-                  >
-                    {isLoading ? "Criando conta..." : "Criar Conta"}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-
-        <div className="mt-8 flex items-center gap-2 text-sm text-slate-500">
-          <Shield className="w-4 h-4" />
-          <span>Seus dados estão protegidos com criptografia de ponta</span>
-        </div>
-      </div>
-
-      {/* Right Panel - Image */}
-      <div className="hidden lg:block relative bg-slate-900">
-        <img
-          src="https://images.unsplash.com/photo-1750969185331-e03829f72c7d?crop=entropy&cs=srgb&fm=jpg&q=85"
-          alt="Security Background"
-          className="absolute inset-0 w-full h-full object-cover opacity-40 mix-blend-overlay"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent" />
-        <div className="absolute bottom-20 left-20 right-20">
-          <h3 className="font-heading text-4xl font-bold text-white mb-4">
-            Análise de crédito confiável e segura
-          </h3>
-          <p className="text-slate-300 text-lg">
-            Consulte CPF e CNPJ com dados dos principais birôs de crédito do Brasil
-          </p>
+            <TabsContent value="register">
+              <Card className="border-2 border-white/20 bg-white/10 backdrop-blur-xl vibrant-card">
+                <CardHeader>
+                  <CardTitle className="text-white text-2xl font-bold">Criar nova conta</CardTitle>
+                  <CardDescription className="text-white/80">Cadastre-se para começar a consultar</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleRegister} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="register-name" className="text-white font-semibold flex items-center gap-2">
+                        <User className="w-4 h-4" />
+                        Nome Completo
+                      </Label>
+                      <Input
+                        id="register-name"
+                        data-testid="register-name-input"
+                        type="text"
+                        placeholder="Seu nome"
+                        value={registerData.name}
+                        onChange={(e) => setRegisterData({ ...registerData, name: e.target.value })}
+                        required
+                        className="bg-white/20 border-white/30 text-white placeholder:text-white/60 focus:border-purple-400 focus:ring-purple-400 h-11 input-vibrant"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="register-email" className="text-white font-semibold flex items-center gap-2">
+                        <Mail className="w-4 h-4" />
+                        Email
+                      </Label>
+                      <Input
+                        id="register-email"
+                        data-testid="register-email-input"
+                        type="email"
+                        placeholder="seu@email.com"
+                        value={registerData.email}
+                        onChange={(e) => setRegisterData({ ...registerData, email: e.target.value })}
+                        required
+                        className="bg-white/20 border-white/30 text-white placeholder:text-white/60 focus:border-purple-400 focus:ring-purple-400 h-11 input-vibrant"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="register-company" className="text-white font-semibold flex items-center gap-2">
+                        <Building2 className="w-4 h-4" />
+                        Empresa (opcional)
+                      </Label>
+                      <Input
+                        id="register-company"
+                        data-testid="register-company-input"
+                        type="text"
+                        placeholder="Nome da empresa"
+                        value={registerData.company}
+                        onChange={(e) => setRegisterData({ ...registerData, company: e.target.value })}
+                        className="bg-white/20 border-white/30 text-white placeholder:text-white/60 focus:border-purple-400 focus:ring-purple-400 h-11 input-vibrant"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="register-password" className="text-white font-semibold flex items-center gap-2">
+                        <Lock className="w-4 h-4" />
+                        Senha
+                      </Label>
+                      <Input
+                        id="register-password"
+                        data-testid="register-password-input"
+                        type="password"
+                        placeholder="••••••••"
+                        value={registerData.password}
+                        onChange={(e) => setRegisterData({ ...registerData, password: e.target.value })}
+                        required
+                        className="bg-white/20 border-white/30 text-white placeholder:text-white/60 focus:border-purple-400 focus:ring-purple-400 h-11 input-vibrant"
+                      />
+                    </div>
+                    <Button 
+                      type="submit" 
+                      className="w-full h-12 text-base font-bold btn-vibrant"
+                      disabled={isLoading}
+                      data-testid="register-submit-button"
+                    >
+                      {isLoading ? "Criando conta..." : "Criar Conta"}
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </div>
