@@ -84,6 +84,123 @@ const ConsultationResult = ({ data }) => {
         </Button>
       </div>
 
+      {/* Dados Cadastrais - Destaque Principal */}
+      {result.dados_cadastrais && (
+        <div className="crednet-report">
+          <div className="crednet-section-header">
+            <div className="flex items-center gap-2">
+              <Building2 className="w-5 h-5 text-pink-600" />
+              <h3 className="font-heading text-lg font-bold text-gray-800">
+                {result.dados_cadastrais.tipo === 'CNPJ' ? 'Dados Cadastrais da Empresa' : 'Dados Cadastrais do Titular'}
+              </h3>
+            </div>
+          </div>
+
+          {result.dados_cadastrais.tipo === 'CNPJ' ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <div>
+                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Razão Social</label>
+                  <p className="text-lg font-bold text-gray-800 mt-1">{result.dados_cadastrais.razao_social}</p>
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Nome Fantasia</label>
+                  <p className="text-base text-gray-700 mt-1">{result.dados_cadastrais.nome_fantasia || '-'}</p>
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">CNPJ</label>
+                  <p className="text-base font-mono font-semibold text-gray-800 mt-1">{result.dados_cadastrais.cnpj}</p>
+                </div>
+              </div>
+              
+              <div className="space-y-4">
+                <div>
+                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Situação Cadastral</label>
+                  <p className="mt-1">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold info-badge-success">
+                      {result.dados_cadastrais.situacao}
+                    </span>
+                  </p>
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Data de Abertura / Fundação</label>
+                  <p className="text-base text-gray-700 mt-1">{result.dados_cadastrais.abertura}</p>
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Capital Social</label>
+                  <p className="text-base font-semibold text-gray-800 mt-1">{result.dados_cadastrais.capital_social}</p>
+                </div>
+              </div>
+
+              <div className="md:col-span-2 pt-4 border-t border-pink-100">
+                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Atividade Principal</label>
+                <p className="text-base text-gray-700 mt-2">{result.dados_cadastrais.atividade_principal || '-'}</p>
+              </div>
+
+              <div className="md:col-span-2 pt-4 border-t border-pink-100">
+                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Endereço</label>
+                <p className="text-base text-gray-700 mt-2">{result.dados_cadastrais.endereco}</p>
+              </div>
+
+              {result.dados_cadastrais.telefone && (
+                <div>
+                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Telefone</label>
+                  <p className="text-base text-gray-700 mt-1">{result.dados_cadastrais.telefone}</p>
+                </div>
+              )}
+
+              {result.dados_cadastrais.email && (
+                <div>
+                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Email</label>
+                  <p className="text-base text-gray-700 mt-1">{result.dados_cadastrais.email}</p>
+                </div>
+              )}
+            </div>
+          ) : (
+            // CPF Data
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div>
+                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Nome Completo</label>
+                <p className="text-lg font-bold text-gray-800 mt-1">{result.dados_cadastrais.nome}</p>
+              </div>
+              
+              <div>
+                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">CPF</label>
+                <p className="text-base font-mono font-semibold text-gray-800 mt-1">
+                  {result.dados_cadastrais.cpf?.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4')}
+                </p>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Data de Nascimento</label>
+                <p className="text-base text-gray-700 mt-1">{result.dados_cadastrais.data_nascimento}</p>
+              </div>
+
+              <div className="md:col-span-3">
+                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Situação Cadastral</label>
+                <p className="mt-1">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold info-badge-success">
+                    <CheckCircle2 className="w-4 h-4 mr-1" />
+                    {result.dados_cadastrais.situacao} - Validado pela Receita Federal
+                  </span>
+                </p>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-6 p-4 rounded-lg bg-blue-50 border border-blue-200">
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-blue-900">
+                <strong className="font-semibold">Dados Oficiais:</strong> Informações obtidas diretamente da{' '}
+                {result.dados_cadastrais.tipo === 'CNPJ' ? 'ReceitaWS (Receita Federal)' : 'base da Receita Federal via API do Ministério da Saúde'}.
+                Última atualização: {new Date(result.consulted_at).toLocaleDateString('pt-BR')}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl metric-card" data-testid="score-card">
