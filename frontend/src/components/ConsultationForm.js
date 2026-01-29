@@ -7,7 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Search, CreditCard, Building2, CheckCircle } from "lucide-react";
 
 const ConsultationForm = ({ onConsult, isLoading }) => {
-  const [reportType, setReportType] = useState('avancado_pj');
+  const [selectedReportType, setSelectedReportType] = useState(null);
+  const [showModal, setShowModal] = useState(false);
   const [document, setDocument] = useState('');
 
   const formatCPF = (value) => {
@@ -31,17 +32,30 @@ const ConsultationForm = ({ onConsult, isLoading }) => {
 
   const handleDocumentChange = (e) => {
     const value = e.target.value;
-    if (reportType.includes('pf')) {
+    if (selectedReportType.includes('pf')) {
       setDocument(formatCPF(value));
     } else {
       setDocument(formatCNPJ(value));
     }
   };
 
+  const handleReportTypeClick = (reportType) => {
+    setSelectedReportType(reportType);
+    setDocument('');
+    setShowModal(true);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    const documentType = reportType.includes('pj') ? 'CNPJ' : 'CPF';
-    onConsult(document, documentType, reportType);
+    const documentType = selectedReportType.includes('pj') ? 'CNPJ' : 'CPF';
+    onConsult(document, documentType, selectedReportType);
+    setShowModal(false);
+    setDocument('');
+  };
+
+  const handleCloseModal = () => {
+    setShowModal(false);
+    setDocument('');
   };
 
   const reportTypes = [
