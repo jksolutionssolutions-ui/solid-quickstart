@@ -242,6 +242,12 @@ const ConsultationResult = ({ data }) => {
               </div>
             </div>
             <p className="text-xs text-gray-500 mt-2 text-center">de 1000 pontos</p>
+            
+            <div className="mt-4 p-3 bg-pink-50 rounded-lg border border-pink-200">
+              <p className="text-xs text-gray-700 leading-relaxed">
+                <strong className="text-gray-800">Análise:</strong> {getScoreExplanation(result.serasa?.score || 0)}
+              </p>
+            </div>
           </CardContent>
         </Card>
 
@@ -261,6 +267,12 @@ const ConsultationResult = ({ data }) => {
               </span>
             </div>
             <p className="text-xs text-gray-500 mt-3 text-center">Classificação Equifax</p>
+            
+            <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+              <p className="text-xs text-gray-700 leading-relaxed">
+                <strong className="text-gray-800">Análise:</strong> {getRiskExplanation(result.equifax?.risco_inadimplencia || "Médio")}
+              </p>
+            </div>
           </CardContent>
         </Card>
 
@@ -270,10 +282,25 @@ const ConsultationResult = ({ data }) => {
               <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">Dívidas Totais</span>
               <TrendingDown className="w-5 h-5 text-green-500" />
             </div>
-            <div className="stat-value text-center mt-2">
+            <div className="stat-value text-center mt-2 text-2xl">
               R$ {((result.serasa?.valor_dividas || 0) + (result.spc?.valor_restricoes || 0)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
             </div>
             <p className="text-xs text-gray-500 mt-2 text-center">Serasa + SPC</p>
+            
+            <div className="mt-4 space-y-2">
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-gray-600">Serasa:</span>
+                <span className="font-semibold text-gray-800">R$ {(result.serasa?.valor_dividas || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+              </div>
+              <div className="flex justify-between items-center text-xs">
+                <span className="text-gray-600">SPC:</span>
+                <span className="font-semibold text-gray-800">R$ {(result.spc?.valor_restricoes || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+              </div>
+              <div className="flex justify-between items-center text-xs pt-2 border-t border-gray-200">
+                <span className="text-gray-600">Dívidas ativas:</span>
+                <span className="font-semibold text-rose-600">{(result.serasa?.dividas_vencidas || 0) + (result.spc?.restricoes || 0)}</span>
+              </div>
+            </div>
           </CardContent>
         </Card>
       </div>
