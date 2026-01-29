@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, CreditCard, Building2, CheckCircle } from "lucide-react";
+import { Search, CreditCard, Building2 } from "lucide-react";
 
 const ConsultationForm = ({ onConsult, isLoading }) => {
   const [selectedReportType, setSelectedReportType] = useState(null);
