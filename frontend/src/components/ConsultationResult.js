@@ -470,7 +470,7 @@ const ConsultationResult = ({ data }) => {
         <CardContent>
           <div className="flex flex-col items-center gap-4">
             <div className="p-4 bg-white rounded-lg" data-testid="qr-code">
-              <QRCode value={`projetodez-consulta-${data.id}`} size={150} />
+              <QRCodeCanvas value={`projetodez-consulta-${data.id}`} size={150} />
             </div>
             <div className="text-center">
               <p className="text-sm text-slate-400">ID de Validação:</p>
