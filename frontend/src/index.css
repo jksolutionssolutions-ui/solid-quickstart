@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,58 +6,37 @@
 
 body {
     margin: 0;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
 code {
-    font-family: 'JetBrains Mono', source-code-pro, Menlo, Monaco, Consolas, monospace;
+    font-family: 'JetBrains Mono', monospace;
 }
 
 @layer base {
     :root {
         --background: 0 0% 100%;
-        --foreground: 0 0% 3.9%;
+        --foreground: 340 10% 20%;
         --card: 0 0% 100%;
-        --card-foreground: 0 0% 3.9%;
+        --card-foreground: 340 10% 20%;
         --popover: 0 0% 100%;
-        --popover-foreground: 0 0% 3.9%;
-        --primary: 262 83% 58%;
-        --primary-foreground: 0 0% 98%;
-        --secondary: 0 0% 96.1%;
-        --secondary-foreground: 0 0% 9%;
-        --muted: 0 0% 96.1%;
-        --muted-foreground: 0 0% 45.1%;
-        --accent: 0 0% 96.1%;
-        --accent-foreground: 0 0% 9%;
-        --destructive: 0 84.2% 60.2%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 89.8%;
-        --input: 0 0% 89.8%;
-        --ring: 262 83% 58%;
+        --popover-foreground: 340 10% 20%;
+        --primary: 340 82% 65%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 200 100% 95%;
+        --secondary-foreground: 340 10% 20%;
+        --muted: 340 10% 96%;
+        --muted-foreground: 340 10% 45%;
+        --accent: 340 82% 65%;
+        --accent-foreground: 0 0% 100%;
+        --destructive: 0 84% 60%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 340 15% 90%;
+        --input: 340 15% 90%;
+        --ring: 340 82% 65%;
         --radius: 0.75rem;
-    }
-    .dark {
-        --background: 240 10% 3.9%;
-        --foreground: 0 0% 98%;
-        --card: 240 10% 7%;
-        --card-foreground: 0 0% 98%;
-        --popover: 240 10% 7%;
-        --popover-foreground: 0 0% 98%;
-        --primary: 262 83% 58%;
-        --primary-foreground: 0 0% 98%;
-        --secondary: 240 6% 15%;
-        --secondary-foreground: 0 0% 98%;
-        --muted: 240 6% 15%;
-        --muted-foreground: 240 5% 64.9%;
-        --accent: 240 6% 20%;
-        --accent-foreground: 0 0% 98%;
-        --destructive: 0 62.8% 50.6%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 240 6% 20%;
-        --input: 240 6% 20%;
-        --ring: 262 83% 58%;
     }
 }
 
@@ -78,95 +57,198 @@ code {
     font-family: 'JetBrains Mono', monospace;
 }
 
-/* Animações vibrantes */
-@keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
+/* Background gradiente rosa suave */
+.soft-pink-gradient {
+    background: linear-gradient(135deg, 
+        rgba(255, 240, 245, 1) 0%, 
+        rgba(224, 242, 254, 1) 50%, 
+        rgba(255, 255, 255, 1) 100%);
 }
 
-@keyframes pulse-glow {
-    0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
-    50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.6); }
+.animated-soft-bg {
+    background: linear-gradient(-45deg, #fff5f7, #e0f2fe, #fce7f3, #ffffff);
+    background-size: 400% 400%;
+    animation: soft-gradient 15s ease infinite;
 }
 
-@keyframes gradient-shift {
+@keyframes soft-gradient {
     0% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
 }
 
-.animate-float {
-    animation: float 3s ease-in-out infinite;
-}
-
-.animate-pulse-glow {
-    animation: pulse-glow 2s ease-in-out infinite;
-}
-
-.animate-gradient {
-    background-size: 200% 200%;
-    animation: gradient-shift 5s ease infinite;
-}
-
-/* Gradientes vibrantes */
-.gradient-purple {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.gradient-blue {
-    background: linear-gradient(135deg, #00d2ff 0%, #3a47d5 100%);
-}
-
-.gradient-green {
-    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-}
-
-.gradient-orange {
-    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-}
-
-.gradient-vibrant {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-}
-
-.glass-morphism {
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.text-gradient {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-.card-hover {
+/* Cards elegantes */
+.elegant-card {
+    background: white;
+    border: 1px solid rgba(244, 114, 182, 0.15);
+    box-shadow: 0 4px 20px rgba(244, 114, 182, 0.08);
     transition: all 0.3s ease;
 }
 
-.card-hover:hover {
-    transform: translateY(-8px) scale(1.02);
-    box-shadow: 0 20px 60px rgba(139, 92, 246, 0.3);
+.elegant-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(244, 114, 182, 0.15);
+    border-color: rgba(244, 114, 182, 0.3);
 }
 
-@layer base {
-    [data-debug-wrapper="true"] {
-        display: contents !important;
-    }
+/* Badges suaves */
+.badge-pink {
+    background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+    color: #be185d;
+    border: 1px solid #fbcfe8;
+}
 
-    [data-debug-wrapper="true"] > * {
-        margin-left: inherit;
-        margin-right: inherit;
-        margin-top: inherit;
-        margin-bottom: inherit;
-        padding-left: inherit;
-        padding-right: inherit;
-        padding-top: inherit;
-        padding-bottom: inherit;
-        column-gap: inherit;
-        row-gap: inherit;
-        gap: inherit;
-    }
+.badge-blue {
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+}
+
+.badge-green {
+    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.badge-orange {
+    background: linear-gradient(135deg, #fed7aa, #fdba74);
+    color: #9a3412;
+    border: 1px solid #fdba74;
+}
+
+/* Botões rosa elegante */
+.btn-pink {
+    background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
+    color: white;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(244, 114, 182, 0.3);
+}
+
+.btn-pink:hover {
+    box-shadow: 0 8px 25px rgba(244, 114, 182, 0.4);
+    transform: translateY(-2px);
+}
+
+/* Animações suaves */
+@keyframes float-soft {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+}
+
+.float-soft {
+    animation: float-soft 4s ease-in-out infinite;
+}
+
+@keyframes pulse-soft {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.8; }
+}
+
+.pulse-soft {
+    animation: pulse-soft 3s ease-in-out infinite;
+}
+
+/* Glassmorphism suave */
+.glass-soft {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(244, 114, 182, 0.2);
+}
+
+/* Tabs modernas */
+.tab-modern {
+    transition: all 0.3s ease;
+}
+
+.tab-modern[data-state="active"] {
+    background: linear-gradient(135deg, #f472b6, #ec4899);
+    color: white;
+    box-shadow: 0 4px 12px rgba(244, 114, 182, 0.3);
+}
+
+/* Cards de métricas */
+.metric-card {
+    background: white;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.metric-card-pink {
+    border-color: rgba(244, 114, 182, 0.2);
+    background: linear-gradient(135deg, #fdf2f8 0%, #ffffff 100%);
+}
+
+.metric-card-pink:hover {
+    border-color: rgba(244, 114, 182, 0.4);
+    box-shadow: 0 8px 25px rgba(244, 114, 182, 0.15);
+}
+
+.metric-card-blue {
+    border-color: rgba(96, 165, 250, 0.2);
+    background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+}
+
+.metric-card-blue:hover {
+    border-color: rgba(96, 165, 250, 0.4);
+    box-shadow: 0 8px 25px rgba(96, 165, 250, 0.15);
+}
+
+.metric-card-green {
+    border-color: rgba(74, 222, 128, 0.2);
+    background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+}
+
+.metric-card-green:hover {
+    border-color: rgba(74, 222, 128, 0.4);
+    box-shadow: 0 8px 25px rgba(74, 222, 128, 0.15);
+}
+
+/* Input elegante */
+.input-elegant {
+    border: 2px solid rgba(244, 114, 182, 0.15);
+    background: white;
+    transition: all 0.3s ease;
+}
+
+.input-elegant:focus {
+    border-color: #f472b6;
+    box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.1);
+    outline: none;
+}
+
+/* Scrollbar rosa */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #fce7f3;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #f472b6, #ec4899);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #ec4899, #db2777);
+}
+
+/* Sombras suaves */
+.shadow-soft {
+    box-shadow: 0 4px 20px rgba(244, 114, 182, 0.1);
+}
+
+.shadow-soft-lg {
+    box-shadow: 0 10px 40px rgba(244, 114, 182, 0.15);
+}
+
+/* Text gradient rosa */
+.text-gradient-pink {
+    background: linear-gradient(135deg, #f472b6 0%, #ec4899 50%, #db2777 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }

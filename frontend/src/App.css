@@ -2,133 +2,226 @@
   min-height: 100vh;
 }
 
-/* Background animado para o app */
-.animated-background {
-  background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #4facfe);
-  background-size: 400% 400%;
-  animation: gradient-shift 15s ease infinite;
+/* Layout principal */
+.main-layout {
+  background: linear-gradient(135deg, #fff5f7 0%, #e0f2fe 50%, #ffffff 100%);
+  min-height: 100vh;
 }
 
-/* Cards vibrantes com efeito hover */
-.vibrant-card {
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  border: 2px solid transparent;
-  background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
-  backdrop-filter: blur(10px);
+/* Header CredNet Style */
+.crednet-header {
+  background: white;
+  border-bottom: 2px solid rgba(244, 114, 182, 0.1);
+  box-shadow: 0 2px 10px rgba(244, 114, 182, 0.05);
 }
 
-.vibrant-card:hover {
-  transform: translateY(-8px) scale(1.02);
-  border-color: rgba(139, 92, 246, 0.5);
-  box-shadow: 0 20px 60px rgba(139, 92, 246, 0.4), 0 0 40px rgba(139, 92, 246, 0.2);
+/* Relatório style CredNet */
+.crednet-report {
+  background: white;
+  border: 1px solid rgba(244, 114, 182, 0.15);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 16px;
 }
 
-/* Badges coloridos */
-.badge-success {
-  background: linear-gradient(135deg, #11998e, #38ef7d);
-  box-shadow: 0 4px 15px rgba(56, 239, 125, 0.3);
+.crednet-section-header {
+  background: linear-gradient(90deg, #fce7f3 0%, #fbcfe8 100%);
+  padding: 12px 20px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  border-left: 4px solid #f472b6;
 }
 
-.badge-warning {
-  background: linear-gradient(135deg, #f093fb, #f5576c);
-  box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+/* Score display como CredNet */
+.crednet-score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 32px;
+  background: linear-gradient(135deg, #fdf2f8 0%, #ffffff 100%);
+  border: 3px solid rgba(244, 114, 182, 0.2);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
 }
 
-.badge-danger {
-  background: linear-gradient(135deg, #ff6b6b, #ee5a6f);
-  box-shadow: 0 4px 15px rgba(238, 90, 111, 0.3);
+.crednet-score::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.1) 0%, transparent 70%);
+  animation: pulse-rotate 4s linear infinite;
 }
 
-.badge-info {
-  background: linear-gradient(135deg, #00d2ff, #3a47d5);
-  box-shadow: 0 4px 15px rgba(58, 71, 213, 0.3);
+@keyframes pulse-rotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 
-/* Botões com gradientes vibrantes */
-.btn-vibrant {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
-}
-
-.btn-vibrant:hover {
-  box-shadow: 0 8px 30px rgba(102, 126, 234, 0.6);
-  transform: translateY(-2px);
-}
-
-/* Ícones animados */
-.icon-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-/* Texto com gradiente */
-.text-vibrant-gradient {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+.score-number {
+  font-size: 4rem;
+  font-weight: 900;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #f472b6 0%, #ec4899 50%, #db2777 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  background-clip: text;
+  position: relative;
+  z-index: 1;
+}
+
+/* Lista de itens style CredNet */
+.crednet-list-item {
+  background: white;
+  border: 1px solid rgba(244, 114, 182, 0.1);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+  transition: all 0.3s ease;
+}
+
+.crednet-list-item:hover {
+  border-color: rgba(244, 114, 182, 0.3);
+  box-shadow: 0 4px 12px rgba(244, 114, 182, 0.1);
+  transform: translateX(4px);
+}
+
+/* Info badges CredNet */
+.info-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.info-badge-success {
+  background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+}
+
+.info-badge-warning {
+  background: linear-gradient(135deg, #fed7aa, #fdba74);
+  color: #9a3412;
+  border: 1px solid #fb923c;
+}
+
+.info-badge-danger {
+  background: linear-gradient(135deg, #fecaca, #fca5a5);
+  color: #991b1b;
+  border: 1px solid #f87171;
+}
+
+.info-badge-info {
+  background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+  color: #1e40af;
+  border: 1px solid #93c5fd;
+}
+
+/* Divider CredNet */
+.crednet-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(244, 114, 182, 0.3) 50%, transparent 100%);
+  margin: 24px 0;
+}
+
+/* Cards de dados */
+.data-card {
+  background: white;
+  border: 2px solid rgba(244, 114, 182, 0.1);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.3s ease;
+}
+
+.data-card:hover {
+  border-color: rgba(244, 114, 182, 0.25);
+  box-shadow: 0 8px 24px rgba(244, 114, 182, 0.12);
+}
+
+/* Login background */
+.login-bg {
+  background: linear-gradient(135deg, #fff5f7 0%, #e0f2fe 50%, #fce7f3 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.login-bg::before {
+  content: '';
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  top: -200px;
+  right: -200px;
+  animation: float-soft 8s ease-in-out infinite;
+}
+
+.login-bg::after {
+  content: '';
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(147, 197, 253, 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  bottom: -150px;
+  left: -150px;
+  animation: float-soft 6s ease-in-out infinite reverse;
+}
+
+/* Stats display */
+.stat-value {
+  font-size: 2.5rem;
   font-weight: 800;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #f472b6 0%, #ec4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
-/* Cards de métricas com bordas coloridas */
-.metric-card-purple {
-  border-left: 4px solid #8b5cf6;
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(139, 92, 246, 0.05));
+/* Professional table */
+.pro-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
-.metric-card-blue {
-  border-left: 4px solid #3b82f6;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(59, 130, 246, 0.05));
+.pro-table th {
+  background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+  padding: 14px 16px;
+  text-align: left;
+  font-weight: 600;
+  color: #be185d;
+  border-bottom: 2px solid #f9a8d4;
 }
 
-.metric-card-green {
-  border-left: 4px solid #10b981;
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+.pro-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(244, 114, 182, 0.1);
 }
 
-.metric-card-orange {
-  border-left: 4px solid #f59e0b;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05));
+.pro-table tr:hover td {
+  background: rgba(252, 231, 243, 0.3);
 }
 
-/* Efeito de brilho pulsante */
-.pulse-glow {
-  animation: pulse-glow 2s ease-in-out infinite;
+/* Loading spinner rosa */
+.spinner-pink {
+  border: 3px solid rgba(244, 114, 182, 0.1);
+  border-top-color: #f472b6;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
 }
 
-/* Progress bar animado */
-.progress-bar-animated {
-  background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
-  background-size: 200% 100%;
-  animation: gradient-shift 2s ease infinite;
-}
-
-/* Tab com efeito neon */
-.tab-neon-active {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  box-shadow: 0 0 20px rgba(102, 126, 234, 0.6);
-}
-
-/* Input com foco vibrante */
-.input-vibrant:focus {
-  border-color: #8b5cf6;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);
-}
-
-/* Scrollbar customizada */
-::-webkit-scrollbar {
-  width: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  border-radius: 5px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, #764ba2, #f093fb);
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
