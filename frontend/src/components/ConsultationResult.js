@@ -46,9 +46,33 @@ const ConsultationResult = ({ data }) => {
   };
 
   const getScoreColor = (score) => {
-    if (score >= 700) return "text-emerald-400";
-    if (score >= 400) return "text-amber-400";
+    if (score >= 700) return "text-emerald-500";
+    if (score >= 400) return "text-amber-500";
     return "text-rose-500";
+  };
+
+  const getScoreExplanation = (score) => {
+    if (score >= 800) {
+      return "Excelente! Score muito alto indica histórico de crédito impecável, com pagamentos sempre em dia e baixo índice de consultas. Possui alta probabilidade de aprovação de crédito com as melhores taxas do mercado.";
+    } else if (score >= 700) {
+      return "Bom! Score acima da média indica bom histórico de crédito, com poucos atrasos e gestão financeira adequada. Tem boa probabilidade de aprovação de crédito com taxas competitivas.";
+    } else if (score >= 500) {
+      return "Regular. Score médio indica histórico com alguns atrasos ou restrições. Pode haver dificuldade em obter crédito ou enfrentar taxas mais altas. Recomenda-se regularizar pendências.";
+    } else if (score >= 300) {
+      return "Baixo. Score abaixo da média indica histórico com várias restrições, atrasos frequentes ou dívidas não pagas. Alta probabilidade de negativa de crédito. É fundamental regularizar todas as pendências.";
+    } else {
+      return "Muito Baixo. Score crítico indica sérios problemas de crédito, com múltiplas restrições ativas, protestos e dívidas. Crédito praticamente inacessível. Necessário plano urgente de regularização financeira.";
+    }
+  };
+
+  const getRiskExplanation = (risk) => {
+    if (risk === "Baixo") {
+      return "Risco de inadimplência baixo. O histórico de crédito demonstra comportamento financeiro responsável, com pagamentos em dia e baixo nível de endividamento. Perfil ideal para concessão de crédito.";
+    } else if (risk === "Médio") {
+      return "Risco de inadimplência moderado. O histórico apresenta alguns atrasos ou restrições pontuais. Recomenda-se análise mais detalhada antes da concessão de crédito e possível exigência de garantias adicionais.";
+    } else {
+      return "Risco de inadimplência alto. O histórico apresenta múltiplas restrições, atrasos frequentes e/ou dívidas não pagas. Alto risco para concessão de crédito. Recomenda-se negativa ou exigência de garantias robustas.";
+    }
   };
 
   const getRiskBadge = (risk) => {
