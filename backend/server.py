@@ -223,7 +223,142 @@ def fetch_serasa_debts(document: str, document_type: str) -> Dict[str, Any]:
         'score': score
     }
 
-# Simulate credit bureau data with real integrations
+# Simulate judicial processes
+def generate_judicial_processes(document: str, document_type: str) -> List[Dict[str, Any]]:
+    has_processes = random.choice([True, False, False])  # 33% chance
+    
+    if not has_processes:
+        return []
+    
+    num_processes = random.randint(1, 5)
+    processes = []
+    
+    process_types = [
+        'Ação de Cobrança',
+        'Execução Fiscal',
+        'Ação Trabalhista',
+        'Ação Cível',
+        'Ação de Indenização',
+        'Recuperação Judicial',
+        'Falência',
+        'Ação de Despejo',
+        'Ação de Alimentos'
+    ]
+    
+    courts = [
+        '1ª Vara Cível - São Paulo/SP',
+        '2ª Vara da Fazenda Pública - Rio de Janeiro/RJ',
+        '5ª Vara do Trabalho - Belo Horizonte/MG',
+        '3ª Vara Cível - Curitiba/PR',
+        'Tribunal de Justiça de São Paulo',
+        '1ª Vara Federal - Brasília/DF'
+    ]
+    
+    for i in range(num_processes):
+        process = {
+            'numero_processo': f"{random.randint(1000000, 9999999)}-{random.randint(10, 99)}.{datetime.now().year}.8.26.0100",
+            'tipo': random.choice(process_types),
+            'vara': random.choice(courts),
+            'data_distribuicao': (datetime.now(timezone.utc) - timedelta(days=random.randint(30, 1095))).strftime('%d/%m/%Y'),
+            'valor_causa': round(random.uniform(5000, 500000), 2),
+            'situacao': random.choice(['Em Andamento', 'Suspenso', 'Arquivado', 'Julgado']),
+            'parte_contraria': f"Empresa/Pessoa {chr(65+i)} Ltda"
+        }
+        processes.append(process)
+    
+    return processes
+
+# Generate expanded CPF data
+def generate_cpf_expanded_data(cpf: str) -> Dict[str, Any]:
+    first_names = ['João', 'Maria', 'José', 'Ana', 'Carlos', 'Francisca', 'Paulo', 'Antônia', 'Pedro', 'Luiza', 'Marcos', 'Juliana']
+    last_names = ['Silva', 'Santos', 'Oliveira', 'Souza', 'Rodrigues', 'Ferreira', 'Alves', 'Pereira', 'Lima', 'Gomes', 'Costa', 'Ribeiro']
+    
+    birth_year = random.randint(1960, 2000)
+    birth_month = random.randint(1, 12)
+    birth_day = random.randint(1, 28)
+    birth_date = f"{birth_day:02d}/{birth_month:02d}/{birth_year}"
+    
+    today = datetime.now()
+    age = today.year - birth_year - ((today.month, today.day) < (birth_month, birth_day))
+    
+    full_name = f"{random.choice(first_names)} {random.choice(last_names)} {random.choice(last_names)}"
+    mother_name = f"{random.choice(['Maria', 'Ana', 'Rosa', 'Helena'])} {random.choice(last_names)} {random.choice(last_names)}"
+    
+    streets = ['Rua das Flores', 'Avenida Paulista', 'Rua Augusta', 'Alameda Santos', 'Rua Oscar Freire']
+    cities = [
+        ('São Paulo', 'SP'),
+        ('Rio de Janeiro', 'RJ'),
+        ('Belo Horizonte', 'MG'),
+        ('Curitiba', 'PR'),
+        ('Porto Alegre', 'RS')
+    ]
+    
+    city, state = random.choice(cities)
+    address = f"{random.choice(streets)}, {random.randint(100, 9999)} - Centro, {city}/{state}, CEP {random.randint(10000, 99999)}-{random.randint(100, 999)}"
+    
+    return {
+        'tipo': 'CPF',
+        'cpf': cpf,
+        'nome': full_name,
+        'data_nascimento': birth_date,
+        'idade': age,
+        'nome_mae': mother_name,
+        'endereco': address,
+        'telefone': f"({random.randint(11, 99)}) {random.randint(90000, 99999)}-{random.randint(1000, 9999)}",
+        'email': f"{full_name.lower().replace(' ', '.')}@email.com",
+        'situacao': 'Regular',
+        'valido_receita_federal': True
+    }
+
+# Generate commercial payment history
+def generate_payment_history() -> Dict[str, Any]:
+    total_payments = random.randint(20, 100)
+    on_time = random.randint(int(total_payments * 0.6), total_payments)
+    late = total_payments - on_time
+    
+    return {
+        'total_pagamentos': total_payments,
+        'pagamentos_em_dia': on_time,
+        'pagamentos_atraso': late,
+        'percentual_pontualidade': round((on_time / total_payments) * 100, 1),
+        'ultimo_atraso': (datetime.now(timezone.utc) - timedelta(days=random.randint(30, 365))).strftime('%d/%m/%Y') if late > 0 else None,
+        'media_atraso_dias': random.randint(5, 45) if late > 0 else 0
+    }
+
+# Generate companies that consulted
+def generate_recent_consultations(count: int = 20) -> List[Dict[str, Any]]:
+    companies = [
+        'Banco Bradesco S.A.',
+        'Itaú Unibanco S.A.',
+        'Banco Santander Brasil',
+        'Caixa Econômica Federal',
+        'Banco do Brasil S.A.',
+        'Magazine Luiza',
+        'Via Varejo S.A.',
+        'B2W Digital',
+        'Mercado Livre',
+        'Americanas S.A.',
+        'Casas Bahia',
+        'Ponto Frio',
+        'Extra Hipermercados',
+        'Carrefour Brasil',
+        'Grupo Pão de Açúcar',
+        'Lojas Renner',
+        'C&A Modas',
+        'Riachuelo',
+        'Natura Cosméticos',
+        'O Boticário'
+    ]
+    
+    consultations = []
+    for i in range(count):
+        consultations.append({
+            'empresa': random.choice(companies),
+            'data': (datetime.now(timezone.utc) - timedelta(days=random.randint(1, 90))).isoformat(),
+            'tipo_consulta': random.choice(['Análise de Crédito', 'Concessão de Crédito', 'Renovação Cadastral', 'Consulta Preventiva'])
+        })
+    
+    return sorted(consultations, key=lambda x: x['data'], reverse=True)
 def generate_simulated_credit_data(document: str, document_type: str, real_cnpj_data: Optional[Dict] = None, cpf_validation: Optional[Dict] = None) -> Dict[str, Any]:
     # Get real protest data from CenProt simulation
     cenprot_data = fetch_cenprot_protests(document, document_type)
