@@ -130,13 +130,15 @@ const ConsultationResult = ({ data }) => {
 
       {/* Tabs for each bureau */}
       <Tabs defaultValue="serasa" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-6 gap-2 bg-slate-900/50 p-2 rounded-lg" data-testid="bureau-tabs">
-          <TabsTrigger value="serasa" data-testid="serasa-tab" className="data-[state=active]:bg-slate-800">Serasa</TabsTrigger>
-          <TabsTrigger value="spc" data-testid="spc-tab" className="data-[state=active]:bg-slate-800">SPC Brasil</TabsTrigger>
-          <TabsTrigger value="equifax" data-testid="equifax-tab" className="data-[state=active]:bg-slate-800">Equifax</TabsTrigger>
-          <TabsTrigger value="quod" data-testid="quod-tab" className="data-[state=active]:bg-slate-800">Quod</TabsTrigger>
-          <TabsTrigger value="cadastral" data-testid="cadastral-tab" className="data-[state=active]:bg-slate-800">Cadastral</TabsTrigger>
-          <TabsTrigger value="consultas" data-testid="queries-tab" className="data-[state=active]:bg-slate-800">Consultas</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 md:grid-cols-8 gap-2 bg-gradient-to-r from-purple-900/50 to-blue-900/50 p-2 rounded-lg backdrop-blur-lg border border-purple-500/30" data-testid="bureau-tabs">
+          <TabsTrigger value="serasa" data-testid="serasa-tab" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-600 data-[state=active]:to-purple-700 data-[state=active]:text-white font-semibold">Serasa</TabsTrigger>
+          <TabsTrigger value="spc" data-testid="spc-tab" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-blue-700 data-[state=active]:text-white font-semibold">SPC Brasil</TabsTrigger>
+          <TabsTrigger value="equifax" data-testid="equifax-tab" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-600 data-[state=active]:to-green-700 data-[state=active]:text-white font-semibold">Equifax</TabsTrigger>
+          <TabsTrigger value="quod" data-testid="quod-tab" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-600 data-[state=active]:to-orange-700 data-[state=active]:text-white font-semibold">Quod</TabsTrigger>
+          <TabsTrigger value="cenprot" data-testid="cenprot-tab" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-600 data-[state=active]:to-red-700 data-[state=active]:text-white font-semibold">CenProt</TabsTrigger>
+          <TabsTrigger value="dividas" data-testid="debts-tab" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-600 data-[state=active]:to-pink-700 data-[state=active]:text-white font-semibold">Dívidas</TabsTrigger>
+          <TabsTrigger value="cadastral" data-testid="cadastral-tab" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-indigo-600 data-[state=active]:to-indigo-700 data-[state=active]:text-white font-semibold">Cadastral</TabsTrigger>
+          <TabsTrigger value="consultas" data-testid="queries-tab" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-600 data-[state=active]:to-teal-700 data-[state=active]:text-white font-semibold">Consultas</TabsTrigger>
         </TabsList>
 
         {/* Serasa Tab */}
