@@ -957,28 +957,6 @@ const ConsultationResult = ({ data }) => {
           </Card>
         </TabsContent>
       </Tabs>
-
-      {/* QR Code Validation */}
-      <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl">
-        <CardHeader>
-          <CardTitle className="text-slate-50 flex items-center gap-2">
-            <QrCode className="w-6 h-6 text-blue-400" />
-            Validação do Relatório
-          </CardTitle>
-          <CardDescription>Escaneie o QR Code para validar a autenticidade desta consulta</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col items-center gap-4">
-            <div className="p-4 bg-white rounded-lg" data-testid="qr-code">
-              <QRCodeCanvas value={`projetodez-consulta-${data.id}`} size={150} />
-            </div>
-            <div className="text-center">
-              <p className="text-sm text-slate-400">ID de Validação:</p>
-              <p className="font-mono text-slate-300 text-sm">{data.id}</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 };
