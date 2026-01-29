@@ -76,13 +76,13 @@ const ConsultationForm = ({ onConsult, isLoading }) => {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="max-w-5xl mx-auto">
       <div className="mb-8">
         <h2 className="font-heading text-4xl font-bold text-gray-800 mb-3">
           Consulta de Crédito
         </h2>
         <p className="text-gray-600 text-lg">
-          Consulte CPF ou CNPJ e obtenha relatório completo dos principais birôs de crédito
+          Escolha o tipo de relatório e obtenha informações completas
         </p>
       </div>
 
@@ -90,82 +90,98 @@ const ConsultationForm = ({ onConsult, isLoading }) => {
         <CardHeader className="border-b border-pink-50 bg-gradient-to-r from-pink-50 to-white">
           <CardTitle className="text-gray-800 flex items-center gap-2 text-2xl">
             <Search className="w-7 h-7 text-pink-500" />
-            Nova Consulta
+            Selecione o Tipo de Relatório
           </CardTitle>
-          <CardDescription className="text-gray-600 text-base">Selecione o tipo de documento e informe o número</CardDescription>
+          <CardDescription className="text-gray-600 text-base">Escolha entre relatórios básicos ou avançados para PJ ou PF</CardDescription>
         </CardHeader>
         <CardContent className="pt-6">
-          <Tabs value={documentType} onValueChange={(v) => { setDocumentType(v); setDocument(''); }} className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-6 bg-pink-50 border-2 border-pink-100 p-1.5" data-testid="document-type-tabs">
-              <TabsTrigger value="CPF" data-testid="cpf-tab" className="tab-modern rounded-lg py-3 font-semibold">
-                <CreditCard className="w-4 h-4 mr-2" />
-                CPF
-              </TabsTrigger>
-              <TabsTrigger value="CNPJ" data-testid="cnpj-tab" className="tab-modern rounded-lg py-3 font-semibold">
-                <Building2 className="w-4 h-4 mr-2" />
-                CNPJ
-              </TabsTrigger>
-            </TabsList>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Report Type Selection */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {reportTypes.map((type) => {
+                const Icon = type.icon;
+                const isSelected = reportType === type.id;
+                const colorClasses = {
+                  pink: 'border-pink-300 bg-pink-50',
+                  blue: 'border-blue-300 bg-blue-50',
+                  purple: 'border-purple-300 bg-purple-50',
+                  green: 'border-green-300 bg-green-50'
+                };
+                const selectedClasses = {
+                  pink: 'border-pink-500 bg-gradient-to-br from-pink-100 to-pink-50 shadow-soft',
+                  blue: 'border-blue-500 bg-gradient-to-br from-blue-100 to-blue-50 shadow-soft',
+                  purple: 'border-purple-500 bg-gradient-to-br from-purple-100 to-purple-50 shadow-soft',
+                  green: 'border-green-500 bg-gradient-to-br from-green-100 to-green-50 shadow-soft'
+                };
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <TabsContent value="CPF" className="mt-0">
-                <div className="space-y-2">
-                  <Label htmlFor="cpf-input" className="text-gray-700 text-base font-semibold">
-                    Número do CPF
-                  </Label>
-                  <Input
-                    id="cpf-input"
-                    data-testid="cpf-input"
-                    type="text"
-                    placeholder="000.000.000-00"
-                    value={document}
-                    onChange={handleDocumentChange}
-                    required
-                    className="input-elegant h-14 text-lg font-mono"
-                  />
-                  <p className="text-xs text-gray-500">Digite apenas números, a formatação será automática</p>
-                </div>
-              </TabsContent>
+                return (
+                  <button
+                    key={type.id}
+                    type="button"
+                    onClick={() => { setReportType(type.id); setDocument(''); }}
+                    className={`p-5 rounded-xl border-2 transition-all text-left hover:scale-105 ${
+                      isSelected ? selectedClasses[type.color] : `${colorClasses[type.color]} hover:border-${type.color}-400`
+                    }`}
+                    data-testid={`${type.id}-button`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className={`p-2 rounded-lg ${isSelected ? `bg-${type.color}-200` : `bg-white`}`}>
+                        <Icon className={`w-6 h-6 ${isSelected ? `text-${type.color}-700` : `text-${type.color}-600`}`} />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className={`font-bold text-base mb-1 ${isSelected ? `text-${type.color}-900` : 'text-gray-800'}`}>
+                          {type.label}
+                        </h3>
+                        <p className="text-xs text-gray-600 leading-relaxed">
+                          {type.description}
+                        </p>
+                      </div>
+                      {isSelected && (
+                        <CheckCircle className={`w-5 h-5 text-${type.color}-600 flex-shrink-0`} />
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
 
-              <TabsContent value="CNPJ" className="mt-0">
-                <div className="space-y-2">
-                  <Label htmlFor="cnpj-input" className="text-gray-700 text-base font-semibold">
-                    Número do CNPJ
-                  </Label>
-                  <Input
-                    id="cnpj-input"
-                    data-testid="cnpj-input"
-                    type="text"
-                    placeholder="00.000.000/0000-00"
-                    value={document}
-                    onChange={handleDocumentChange}
-                    required
-                    className="input-elegant h-14 text-lg font-mono"
-                  />
-                  <p className="text-xs text-gray-500">Digite apenas números, a formatação será automática</p>
-                </div>
-              </TabsContent>
+            {/* Document Input */}
+            <div className="space-y-2">
+              <Label htmlFor="document-input" className="text-gray-700 text-base font-semibold">
+                {reportType.includes('pj') ? 'Número do CNPJ' : 'Número do CPF'}
+              </Label>
+              <Input
+                id="document-input"
+                data-testid="document-input"
+                type="text"
+                placeholder={reportType.includes('pj') ? '00.000.000/0000-00' : '000.000.000-00'}
+                value={document}
+                onChange={handleDocumentChange}
+                required
+                className="input-elegant h-14 text-lg font-mono"
+              />
+              <p className="text-xs text-gray-500">Digite apenas números, a formatação será automática</p>
+            </div>
 
-              <Button
-                type="submit"
-                className="w-full btn-pink h-14 text-lg rounded-lg"
-                disabled={isLoading || !document}
-                data-testid="consult-submit-button"
-              >
-                {isLoading ? (
-                  <>
-                    <span className="animate-spin mr-2">○</span>
-                    Consultando...
-                  </>
-                ) : (
-                  <>
-                    <Search className="w-5 h-5 mr-2" />
-                    Realizar Consulta
-                  </>
-                )}
-              </Button>
-            </form>
-          </Tabs>
+            <Button
+              type="submit"
+              className="w-full btn-pink h-14 text-lg rounded-lg"
+              disabled={isLoading || !document}
+              data-testid="consult-submit-button"
+            >
+              {isLoading ? (
+                <>
+                  <span className="animate-spin mr-2">○</span>
+                  Consultando...
+                </>
+              ) : (
+                <>
+                  <Search className="w-5 h-5 mr-2" />
+                  Realizar Consulta
+                </>
+              )}
+            </Button>
+          </form>
         </CardContent>
       </Card>
 
@@ -176,8 +192,8 @@ const ConsultationForm = ({ onConsult, isLoading }) => {
           </div>
           <div>
             <p className="text-sm text-gray-700 leading-relaxed">
-              <strong className="text-gray-800 font-semibold">Informação:</strong> As consultas de CNPJ utilizam dados reais da Receita Federal (ReceitaWS). 
-              CPF é validado pela API do Ministério da Saúde. As informações de crédito dos birôs são simuladas para demonstração.
+              <strong className="text-gray-800 font-semibold">Informação:</strong> Relatórios PJ utilizam dados reais da Receita Federal (ReceitaWS). 
+              Relatórios PF são validados pela API do Ministério da Saúde. Processos judiciais, protestos e dados de crédito são simulados para demonstração.
             </p>
           </div>
         </div>
