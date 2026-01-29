@@ -344,6 +344,140 @@ const ConsultationResult = ({ data }) => {
           </Card>
         </TabsContent>
 
+        {/* CenProt Tab */}
+        <TabsContent value="cenprot" className="mt-6">
+          <Card className="border-red-800/50 bg-gradient-to-br from-red-950/30 to-slate-900/50 backdrop-blur-xl vibrant-card">
+            <CardHeader>
+              <CardTitle className="text-white flex items-center gap-2">
+                <AlertTriangle className="w-6 h-6 text-red-400" />
+                CenProt - Central de Protestos
+              </CardTitle>
+              <CardDescription className="text-red-200">Protestos registrados em cartórios brasileiros</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="p-4 rounded-lg bg-red-900/30 border border-red-700/50 card-hover">
+                  <div className="text-sm text-red-300 mb-1 font-semibold">Total de Protestos</div>
+                  <div className="text-4xl font-bold text-red-400">{result.cenprot?.total_protestos || 0}</div>
+                </div>
+                <div className="p-4 rounded-lg bg-red-900/30 border border-red-700/50 card-hover col-span-2">
+                  <div className="text-sm text-red-300 mb-1 font-semibold">Valor Total Protestado</div>
+                  <div className="text-3xl font-bold font-mono text-red-400">
+                    R$ {(result.cenprot?.valor_total || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </div>
+                </div>
+              </div>
+
+              {result.cenprot?.protestos && result.cenprot.protestos.length > 0 ? (
+                <div className="space-y-3">
+                  <h4 className="font-semibold text-white text-lg flex items-center gap-2">
+                    <AlertTriangle className="w-5 h-5 text-red-400" />
+                    Protestos Detalhados
+                  </h4>
+                  {result.cenprot.protestos.map((protesto, idx) => (
+                    <div key={idx} className="p-4 rounded-lg bg-slate-800/50 border border-red-700/30 hover:border-red-600/50 transition-all">
+                      <div className="flex justify-between items-start mb-2">
+                        <div>
+                          <div className="font-semibold text-white text-lg">{protesto.cartorio}</div>
+                          <div className="text-sm text-slate-400 mt-1">Apresentante: {protesto.apresentante}</div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-mono font-bold text-red-400 text-xl">
+                            R$ {protesto.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                          </div>
+                          <div className="text-xs text-slate-500 mt-1">{protesto.data_protesto}</div>
+                        </div>
+                      </div>
+                      <div className="flex gap-3 mt-3">
+                        <span className="px-3 py-1 rounded-full text-xs font-semibold bg-red-900/50 text-red-300 border border-red-700/50">
+                          {protesto.tipo_titulo}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-12 bg-green-950/20 rounded-lg border border-green-800/30">
+                  <CheckCircle2 className="w-16 h-16 text-green-400 mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold text-green-300 mb-2">Nenhum protesto encontrado</h3>
+                  <p className="text-green-400/80">Não há registros de protestos para este documento</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Serasa Debts Tab */}
+        <TabsContent value="dividas" className="mt-6">
+          <Card className="border-pink-800/50 bg-gradient-to-br from-pink-950/30 to-slate-900/50 backdrop-blur-xl vibrant-card">
+            <CardHeader>
+              <CardTitle className="text-white flex items-center gap-2">
+                <XCircle className="w-6 h-6 text-pink-400" />
+                Serasa - Dívidas e Pendências
+              </CardTitle>
+              <CardDescription className="text-pink-200">Dívidas registradas no sistema Serasa</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="p-4 rounded-lg bg-pink-900/30 border border-pink-700/50 card-hover">
+                  <div className="text-sm text-pink-300 mb-1 font-semibold">Total de Dívidas</div>
+                  <div className="text-4xl font-bold text-pink-400">{result.serasa?.dividas_vencidas || 0}</div>
+                </div>
+                <div className="p-4 rounded-lg bg-pink-900/30 border border-pink-700/50 card-hover col-span-2">
+                  <div className="text-sm text-pink-300 mb-1 font-semibold">Valor Total em Aberto</div>
+                  <div className="text-3xl font-bold font-mono text-pink-400">
+                    R$ {(result.serasa?.valor_dividas || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </div>
+                </div>
+              </div>
+
+              {result.serasa?.dividas_detalhadas && result.serasa.dividas_detalhadas.length > 0 ? (
+                <div className="space-y-3">
+                  <h4 className="font-semibold text-white text-lg flex items-center gap-2">
+                    <XCircle className="w-5 h-5 text-pink-400" />
+                    Dívidas Detalhadas
+                  </h4>
+                  {result.serasa.dividas_detalhadas.map((divida, idx) => (
+                    <div key={idx} className="p-4 rounded-lg bg-slate-800/50 border border-pink-700/30 hover:border-pink-600/50 transition-all">
+                      <div className="flex justify-between items-start mb-3">
+                        <div className="flex-1">
+                          <div className="font-semibold text-white text-lg">{divida.credor}</div>
+                          <div className="text-sm text-slate-400 mt-1">Contrato: {divida.contrato}</div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-mono font-bold text-pink-400 text-xl">
+                            R$ {divida.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                          </div>
+                          <div className="text-xs text-slate-500 mt-1">Venc: {divida.data_vencimento}</div>
+                        </div>
+                      </div>
+                      <div className="flex gap-2 flex-wrap">
+                        <span className="px-3 py-1 rounded-full text-xs font-semibold bg-pink-900/50 text-pink-300 border border-pink-700/50">
+                          {divida.tipo}
+                        </span>
+                        <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+                          divida.situacao === 'Em aberto' ? 'bg-yellow-900/50 text-yellow-300 border-yellow-700/50' :
+                          divida.situacao === 'Vencida' ? 'bg-red-900/50 text-red-300 border-red-700/50' :
+                          'bg-orange-900/50 text-orange-300 border-orange-700/50'
+                        }`}>
+                          {divida.situacao}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-12 bg-green-950/20 rounded-lg border border-green-800/30">
+                  <CheckCircle2 className="w-16 h-16 text-green-400 mx-auto mb-4" />
+                  <h3 className="text-xl font-semibold text-green-300 mb-2">Nenhuma dívida encontrada</h3>
+                  <p className="text-green-400/80">Não há registros de dívidas no Serasa</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+
         {/* Cadastral Tab */}
         <TabsContent value="cadastral" className="mt-6">
           <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl">
