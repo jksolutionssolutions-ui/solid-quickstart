@@ -520,6 +520,8 @@ async def consult_document(request: ConsultationRequest, current_user = Depends(
         real_cnpj_data = fetch_cnpj_data(document)
     elif request.document_type == 'CPF':
         cpf_validation = validate_cpf(document)
+        if not cpf_validation.get('valid'):
+            raise HTTPException(status_code=400, detail="CPF inválido ou não encontrado na Receita Federal")
     
     result = generate_simulated_credit_data(document, request.document_type, real_cnpj_data, cpf_validation)
     
