@@ -99,7 +99,7 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Token inválido")
 
-# ReceitaWS integration
+# ReceitaWS integration for CNPJ
 def fetch_cnpj_data(cnpj: str) -> Dict[str, Any]:
     try:
         clean_cnpj = cnpj.replace('.', '').replace('/', '').replace('-', '')
@@ -111,6 +111,116 @@ def fetch_cnpj_data(cnpj: str) -> Dict[str, Any]:
     except Exception as e:
         logging.error(f"Erro ao consultar ReceitaWS: {e}")
     return None
+
+# CPF validation via Ministry of Health API (free public API)
+def validate_cpf(cpf: str) -> Dict[str, Any]:
+    try:
+        clean_cpf = cpf.replace('.', '').replace('-', '')
+        response = requests.get(
+            f'https://scpa-backend.saude.gov.br/public/scpa-usuario/validacao-cpf/{clean_cpf}',
+            timeout=10
+        )
+        if response.status_code == 200:
+            data = response.json()
+            if data.get('valido'):
+                # CPF is valid, return basic info
+                # Note: This API only validates, doesn't return personal data
+                return {'valid': True, 'cpf': clean_cpf}
+    except Exception as e:
+        logging.error(f"Erro ao validar CPF: {e}")
+    return {'valid': False}
+
+# Simulate CenProt protests data (no free public API available)
+def fetch_cenprot_protests(document: str, document_type: str) -> Dict[str, Any]:
+    # Simulated realistic protest data
+    has_protests = random.choice([True, False, False])  # 33% chance of having protests
+    
+    if not has_protests:
+        return {
+            'total_protestos': 0,
+            'valor_total': 0.0,
+            'protestos': []
+        }
+    
+    num_protests = random.randint(1, 4)
+    protests = []
+    
+    for i in range(num_protests):
+        protest = {
+            'cartorio': random.choice([
+                '1º Tabelião de Protesto de Títulos - São Paulo',
+                '2º Tabelião de Protesto - Rio de Janeiro',
+                '3º Tabelião de Protesto - Belo Horizonte',
+                'Tabelião de Protesto de Curitiba',
+                'Tabelião de Protesto de Porto Alegre'
+            ]),
+            'data_protesto': (datetime.now(timezone.utc) - timedelta(days=random.randint(30, 730))).strftime('%d/%m/%Y'),
+            'valor': round(random.uniform(500, 50000), 2),
+            'tipo_titulo': random.choice(['Duplicata', 'Cheque', 'Nota Promissória', 'Letra de Câmbio']),
+            'apresentante': f"Credor {chr(65+i)} Ltda"
+        }
+        protests.append(protest)
+    
+    total_value = sum(p['valor'] for p in protests)
+    
+    return {
+        'total_protestos': num_protests,
+        'valor_total': round(total_value, 2),
+        'protestos': protests
+    }
+
+# Simulate Serasa debts data (no free public API available)
+def fetch_serasa_debts(document: str, document_type: str) -> Dict[str, Any]:
+    # Simulated realistic debt data from Serasa
+    has_debts = random.choice([True, False, False])  # 33% chance of having debts
+    
+    if not has_debts:
+        return {
+            'total_dividas': 0,
+            'valor_total': 0.0,
+            'dividas': [],
+            'score': random.randint(700, 1000)
+        }
+    
+    num_debts = random.randint(1, 6)
+    debts = []
+    
+    creditors = [
+        'Banco do Brasil S.A.',
+        'Caixa Econômica Federal',
+        'Banco Bradesco S.A.',
+        'Itaú Unibanco S.A.',
+        'Banco Santander Brasil S.A.',
+        'Magazine Luiza S.A.',
+        'Via Varejo S.A.',
+        'Claro S.A.',
+        'Vivo S.A.',
+        'Tim S.A.',
+        'Empresa de Telecomunicações',
+        'Concessionária de Energia Elétrica',
+        'Companhia de Saneamento'
+    ]
+    
+    for i in range(num_debts):
+        debt = {
+            'credor': random.choice(creditors),
+            'contrato': f"{random.randint(100000, 999999)}",
+            'valor': round(random.uniform(100, 25000), 2),
+            'data_vencimento': (datetime.now(timezone.utc) - timedelta(days=random.randint(1, 365))).strftime('%d/%m/%Y'),
+            'situacao': random.choice(['Em aberto', 'Vencida', 'Em cobrança']),
+            'tipo': random.choice(['Cartão de Crédito', 'Financiamento', 'Empréstimo Pessoal', 'Conta de Consumo', 'Cheque Especial'])
+        }
+        debts.append(debt)
+    
+    total_value = sum(d['valor'] for d in debts)
+    score = random.randint(200, 500)  # Lower score for those with debts
+    
+    return {
+        'total_dividas': num_debts,
+        'valor_total': round(total_value, 2),
+        'dividas': debts,
+        'score': score
+    }
 
 # Simulate credit bureau data
 def generate_simulated_credit_data(document: str, document_type: str, real_cnpj_data: Optional[Dict] = None) -> Dict[str, Any]:
