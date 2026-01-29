@@ -320,54 +320,241 @@ const ConsultationResult = ({ data }) => {
 
         {/* Serasa Tab */}
         <TabsContent value="serasa" className="mt-6">
-          <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl">
-            <CardHeader>
-              <CardTitle className="text-slate-50">Serasa - Análise de Crédito</CardTitle>
-              <CardDescription>Informações sobre protestos, cheques e histórico de pagamentos</CardDescription>
+          <Card className="border-purple-200 bg-white shadow-soft-lg elegant-card">
+            <CardHeader className="border-b border-purple-100 bg-gradient-to-r from-purple-50 to-white">
+              <CardTitle className="text-gray-800 flex items-center gap-2">
+                <TrendingUp className="w-6 h-6 text-purple-600" />
+                Serasa - Análise de Crédito Completa
+              </CardTitle>
+              <CardDescription className="text-gray-600">Informações detalhadas sobre score, protestos, cheques e histórico</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
-                  <div className="text-sm text-slate-400 mb-1">Score Serasa</div>
-                  <div className={`text-3xl font-bold font-mono ${getScoreColor(result.serasa?.score || 0)}`}>
-                    {result.serasa?.score || 0}
+            <CardContent className="space-y-6 pt-6">
+              {/* Score Section */}
+              <div className="crednet-report">
+                <div className="crednet-section-header">
+                  <h3 className="font-heading text-lg font-bold text-gray-800">Score Serasa</h3>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="md:col-span-1">
+                    <div className="crednet-score">
+                      <div className="score-number text-5xl">
+                        {result.serasa?.score || 0}
+                      </div>
+                      <p className="text-sm text-gray-500 mt-2">de 1000 pontos</p>
+                    </div>
                   </div>
-                </div>
-                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
-                  <div className="text-sm text-slate-400 mb-1">Protestos</div>
-                  <div className="text-3xl font-bold text-slate-100">{result.serasa?.protestos || 0}</div>
-                  <div className="text-xs text-slate-500 mt-1">R$ {(result.serasa?.valor_protestos || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
-                </div>
-                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
-                  <div className="text-sm text-slate-400 mb-1">Cheques sem Fundos</div>
-                  <div className="text-3xl font-bold text-slate-100">{result.serasa?.cheques_sem_fundos || 0}</div>
-                </div>
-                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
-                  <div className="text-sm text-slate-400 mb-1">Dívidas Vencidas</div>
-                  <div className="text-3xl font-bold text-slate-100">{result.serasa?.dividas_vencidas || 0}</div>
-                  <div className="text-xs text-slate-500 mt-1">R$ {(result.serasa?.valor_dividas || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+                  <div className="md:col-span-2">
+                    <div className="p-4 bg-purple-50 rounded-lg border border-purple-200 h-full flex flex-col justify-center">
+                      <h4 className="font-semibold text-gray-800 mb-2">Por que esta pontuação?</h4>
+                      <p className="text-sm text-gray-700 leading-relaxed">
+                        {getScoreExplanation(result.serasa?.score || 0)}
+                      </p>
+                      <div className="mt-3 pt-3 border-t border-purple-200">
+                        <p className="text-xs text-gray-600">
+                          <strong>Fatores considerados:</strong> Histórico de pagamentos, quantidade de restrições, 
+                          protestos ativos, cheques sem fundos e consultas recentes ao CPF/CNPJ.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
-                <h4 className="font-semibold text-slate-200 mb-3">Histórico de Pagamentos</h4>
-                <div className="flex gap-8">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                      <span className="text-sm text-slate-400">Pagamentos Pontuais</span>
-                    </div>
-                    <div className="text-2xl font-bold text-emerald-400">{result.serasa?.historico_pagamentos?.pontuais || 0}%</div>
+              {/* Protestos Section */}
+              {result.serasa?.protestos_detalhados && result.serasa.protestos_detalhados.length > 0 && (
+                <div className="crednet-report">
+                  <div className="crednet-section-header">
+                    <h3 className="font-heading text-lg font-bold text-gray-800">Protestos Registrados</h3>
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <XCircle className="w-4 h-4 text-rose-400" />
-                      <span className="text-sm text-slate-400">Atrasos</span>
+                  <div className="mb-4 p-3 bg-rose-50 rounded-lg border border-rose-200">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold text-gray-700">Total de Protestos:</span>
+                      <span className="text-lg font-bold text-rose-600">{result.serasa?.protestos || 0}</span>
                     </div>
-                    <div className="text-2xl font-bold text-rose-400">{result.serasa?.historico_pagamentos?.atrasos || 0}%</div>
+                    <div className="flex items-center justify-between mt-2">
+                      <span className="text-sm font-semibold text-gray-700">Valor Total Protestado:</span>
+                      <span className="text-lg font-bold text-rose-600">
+                        R$ {(result.serasa?.valor_protestos || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    {result.serasa.protestos_detalhados.map((protesto, idx) => (
+                      <div key={idx} className="crednet-list-item">
+                        <div className="flex justify-between items-start mb-2">
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-gray-800">{protesto.cartorio}</h4>
+                            <p className="text-sm text-gray-600 mt-1">Apresentante: {protesto.apresentante}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-xl font-bold text-rose-600">
+                              R$ {protesto.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                            </p>
+                            <p className="text-xs text-gray-500">{protesto.data_protesto}</p>
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <span className="info-badge info-badge-danger text-xs">
+                            {protesto.tipo_titulo}
+                          </span>
+                          <span className="text-xs text-gray-600">• Origem: {protesto.apresentante}</span>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              </div>
+              )}
+
+              {/* Cheques sem Fundos Section */}
+              {result.serasa?.cheques_detalhados && result.serasa.cheques_detalhados.length > 0 && (
+                <div className="crednet-report">
+                  <div className="crednet-section-header">
+                    <h3 className="font-heading text-lg font-bold text-gray-800">Cheques sem Fundos</h3>
+                  </div>
+                  <div className="mb-4 p-3 bg-amber-50 rounded-lg border border-amber-200">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold text-gray-700">Total de Cheques Devolvidos:</span>
+                      <span className="text-lg font-bold text-amber-600">{result.serasa?.cheques_sem_fundos || 0}</span>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    {result.serasa.cheques_detalhados.map((cheque, idx) => (
+                      <div key={idx} className="crednet-list-item">
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <p className="font-semibold text-gray-800">Cheque {cheque.numero}</p>
+                            <p className="text-sm text-gray-600 mt-1">Banco: {cheque.banco}</p>
+                            <p className="text-xs text-gray-500 mt-1">Data devolução: {cheque.data_devolucao}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-lg font-bold text-amber-600">
+                              R$ {cheque.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                            </p>
+                            <span className={`text-xs px-2 py-1 rounded ${
+                              cheque.situacao === 'Não Regularizado' ? 'bg-rose-100 text-rose-700' : 'bg-green-100 text-green-700'
+                            }`}>
+                              {cheque.situacao}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="mt-2 text-xs text-gray-600">
+                          Motivo: {cheque.motivo}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Dívidas Vencidas - 5 últimas */}
+              {result.serasa?.dividas_detalhadas && result.serasa.dividas_detalhadas.length > 0 && (
+                <div className="crednet-report">
+                  <div className="crednet-section-header">
+                    <h3 className="font-heading text-lg font-bold text-gray-800">Dívidas Vencidas (5 Mais Recentes)</h3>
+                  </div>
+                  <div className="mb-4 p-3 bg-red-50 rounded-lg border border-red-200">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold text-gray-700">Total de Dívidas Vencidas:</span>
+                      <span className="text-lg font-bold text-red-600">{result.serasa?.dividas_vencidas || 0}</span>
+                    </div>
+                    <div className="flex items-center justify-between mt-2">
+                      <span className="text-sm font-semibold text-gray-700">Valor Total em Aberto:</span>
+                      <span className="text-lg font-bold text-red-600">
+                        R$ {(result.serasa?.valor_dividas || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    {result.serasa.dividas_detalhadas.slice(0, 5).map((divida, idx) => (
+                      <div key={idx} className="crednet-list-item">
+                        <div className="flex justify-between items-start mb-2">
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-gray-800">{divida.credor}</h4>
+                            <p className="text-sm text-gray-600 mt-1">Contrato: {divida.contrato}</p>
+                            <p className="text-xs text-gray-500 mt-1">Vencimento: {divida.data_vencimento}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-xl font-bold text-red-600">
+                              R$ {divida.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex gap-2 flex-wrap">
+                          <span className="info-badge info-badge-info text-xs">{divida.tipo}</span>
+                          <span className={`info-badge text-xs ${
+                            divida.situacao === 'Vencida' ? 'info-badge-danger' :
+                            divida.situacao === 'Em aberto' ? 'info-badge-warning' :
+                            'info-badge-info'
+                          }`}>
+                            {divida.situacao}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Histórico de Pagamentos - Perfil */}
+              {result.serasa?.historico_pagamentos && (
+                <div className="crednet-report">
+                  <div className="crednet-section-header">
+                    <h3 className="font-heading text-lg font-bold text-gray-800">Perfil de Pagamentos</h3>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+                      <div className="flex items-center gap-3 mb-2">
+                        <CheckCircle2 className="w-8 h-8 text-green-600" />
+                        <div>
+                          <p className="text-sm font-semibold text-gray-700">Pagamentos Pontuais</p>
+                          <p className="text-3xl font-bold text-green-600">{result.serasa.historico_pagamentos.pontuais || 0}%</p>
+                        </div>
+                      </div>
+                      <p className="text-xs text-gray-600 mt-2">
+                        Percentual de pagamentos realizados dentro do prazo
+                      </p>
+                    </div>
+                    
+                    <div className="p-4 bg-rose-50 rounded-lg border border-rose-200">
+                      <div className="flex items-center gap-3 mb-2">
+                        <XCircle className="w-8 h-8 text-rose-600" />
+                        <div>
+                          <p className="text-sm font-semibold text-gray-700">Pagamentos Atrasados</p>
+                          <p className="text-3xl font-bold text-rose-600">{result.serasa.historico_pagamentos.atrasos || 0}%</p>
+                        </div>
+                      </div>
+                      <p className="text-xs text-gray-600 mt-2">
+                        Percentual de pagamentos realizados com atraso
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <h4 className="font-semibold text-gray-800 mb-2">Análise do Perfil</h4>
+                    <p className="text-sm text-gray-700 leading-relaxed">
+                      {result.serasa.historico_pagamentos.pontuais >= 80 ? (
+                        <>
+                          <strong className="text-green-700">Excelente perfil pagador!</strong> A grande maioria dos pagamentos é realizada pontualmente, 
+                          demonstrando comprometimento e responsabilidade financeira. Este é um dos principais fatores positivos no score de crédito.
+                        </>
+                      ) : result.serasa.historico_pagamentos.pontuais >= 60 ? (
+                        <>
+                          <strong className="text-blue-700">Bom perfil pagador.</strong> A maioria dos pagamentos é realizada no prazo, 
+                          porém há alguns atrasos pontuais. Recomenda-se manter a disciplina financeira para melhorar ainda mais o score.
+                        </>
+                      ) : (
+                        <>
+                          <strong className="text-rose-700">Perfil com histórico irregular.</strong> Alta taxa de atrasos impacta negativamente 
+                          o score de crédito. É fundamental estabelecer maior controle financeiro e priorizar pagamentos em dia.
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
