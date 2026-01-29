@@ -32,13 +32,13 @@ const Dashboard = () => {
     navigate('/login');
   };
 
-  const handleConsult = async (document, documentType) => {
+  const handleConsult = async (document, documentType, reportType) => {
     setIsLoading(true);
     try {
       const token = localStorage.getItem('token');
       const response = await axios.post(
         `${API}/consult`,
-        { document, document_type: documentType },
+        { document, document_type: documentType, report_type: reportType },
         { headers: { Authorization: `Bearer ${token}` } }
       );
       
