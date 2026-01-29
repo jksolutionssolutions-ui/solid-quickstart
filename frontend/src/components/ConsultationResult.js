@@ -1,0 +1,486 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Download, CheckCircle2, AlertTriangle, XCircle, TrendingUp, TrendingDown, QrCode, Building2, Users } from "lucide-react";
+import QRCode from "qrcode.react";
+import axios from "axios";
+import { useToast } from "@/hooks/use-toast";
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+const ConsultationResult = ({ data }) => {
+  const { toast } = useToast();
+  const result = data.result;
+
+  const handleDownloadPDF = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(
+        `${API}/download-pdf/${data.id}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          responseType: 'blob'
+        }
+      );
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `relatorio_${data.id}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      
+      toast({
+        title: "PDF baixado com sucesso",
+        description: "O relatório foi salvo no seu computador",
+      });
+    } catch (error) {
+      toast({
+        title: "Erro ao baixar PDF",
+        description: "Tente novamente mais tarde",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const getScoreColor = (score) => {
+    if (score >= 700) return "text-emerald-400";
+    if (score >= 400) return "text-amber-400";
+    return "text-rose-500";
+  };
+
+  const getRiskBadge = (risk) => {
+    const colors = {
+      "Baixo": "bg-emerald-950 text-emerald-400 border-emerald-800",
+      "Médio": "bg-amber-950 text-amber-400 border-amber-800",
+      "Alto": "bg-rose-950 text-rose-400 border-rose-800"
+    };
+    return colors[risk] || colors["Médio"];
+  };
+
+  return (
+    <div className="space-y-6" data-testid="consultation-result">
+      {/* Header with download button */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h2 className="font-heading text-3xl font-bold text-white mb-2">
+            Resultado da Consulta
+          </h2>
+          <div className="flex items-center gap-4 text-sm">
+            <span className="font-mono text-slate-300">{result.document_type}: {result.document}</span>
+            <span className="text-slate-500">•</span>
+            <span className="text-slate-400">{new Date(result.consulted_at).toLocaleString('pt-BR')}</span>
+          </div>
+        </div>
+        <Button
+          onClick={handleDownloadPDF}
+          className="bg-blue-600 hover:bg-blue-700"
+          data-testid="download-pdf-button"
+        >
+          <Download className="w-4 h-4 mr-2" />
+          Baixar PDF
+        </Button>
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl metric-card" data-testid="score-card">
+          <CardContent className="p-6">
+            <div className="flex justify-between items-start mb-2">
+              <span className="text-xs font-medium uppercase tracking-wider text-slate-400">Score Médio</span>
+              <TrendingUp className="w-5 h-5 text-blue-400" />
+            </div>
+            <div className={`text-4xl font-bold font-mono ${getScoreColor(result.serasa?.score || 0)}`}>
+              {result.serasa?.score || 0}
+            </div>
+            <p className="text-xs text-slate-500 mt-2">de 1000 pontos</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl metric-card" data-testid="risk-card">
+          <CardContent className="p-6">
+            <div className="flex justify-between items-start mb-2">
+              <span className="text-xs font-medium uppercase tracking-wider text-slate-400">Nível de Risco</span>
+              <AlertTriangle className="w-5 h-5 text-amber-400" />
+            </div>
+            <div className="mt-2">
+              <span className={`inline-block px-3 py-1 rounded-full text-sm font-semibold border ${getRiskBadge(result.equifax?.risco_inadimplencia)}`}>
+                {result.equifax?.risco_inadimplencia || "Médio"}
+              </span>
+            </div>
+            <p className="text-xs text-slate-500 mt-2">Classificação Equifax</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl metric-card" data-testid="debts-card">
+          <CardContent className="p-6">
+            <div className="flex justify-between items-start mb-2">
+              <span className="text-xs font-medium uppercase tracking-wider text-slate-400">Dívidas Totais</span>
+              <TrendingDown className="w-5 h-5 text-rose-400" />
+            </div>
+            <div className="text-2xl font-bold font-mono text-slate-100">
+              R$ {((result.serasa?.valor_dividas || 0) + (result.spc?.valor_restricoes || 0)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+            </div>
+            <p className="text-xs text-slate-500 mt-2">Serasa + SPC</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Tabs for each bureau */}
+      <Tabs defaultValue="serasa" className="w-full">
+        <TabsList className="grid w-full grid-cols-2 md:grid-cols-6 gap-2 bg-slate-900/50 p-2 rounded-lg" data-testid="bureau-tabs">
+          <TabsTrigger value="serasa" data-testid="serasa-tab" className="data-[state=active]:bg-slate-800">Serasa</TabsTrigger>
+          <TabsTrigger value="spc" data-testid="spc-tab" className="data-[state=active]:bg-slate-800">SPC Brasil</TabsTrigger>
+          <TabsTrigger value="equifax" data-testid="equifax-tab" className="data-[state=active]:bg-slate-800">Equifax</TabsTrigger>
+          <TabsTrigger value="quod" data-testid="quod-tab" className="data-[state=active]:bg-slate-800">Quod</TabsTrigger>
+          <TabsTrigger value="cadastral" data-testid="cadastral-tab" className="data-[state=active]:bg-slate-800">Cadastral</TabsTrigger>
+          <TabsTrigger value="consultas" data-testid="queries-tab" className="data-[state=active]:bg-slate-800">Consultas</TabsTrigger>
+        </TabsList>
+
+        {/* Serasa Tab */}
+        <TabsContent value="serasa" className="mt-6">
+          <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl">
+            <CardHeader>
+              <CardTitle className="text-slate-50">Serasa - Análise de Crédito</CardTitle>
+              <CardDescription>Informações sobre protestos, cheques e histórico de pagamentos</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <div className="text-sm text-slate-400 mb-1">Score Serasa</div>
+                  <div className={`text-3xl font-bold font-mono ${getScoreColor(result.serasa?.score || 0)}`}>
+                    {result.serasa?.score || 0}
+                  </div>
+                </div>
+                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <div className="text-sm text-slate-400 mb-1">Protestos</div>
+                  <div className="text-3xl font-bold text-slate-100">{result.serasa?.protestos || 0}</div>
+                  <div className="text-xs text-slate-500 mt-1">R$ {(result.serasa?.valor_protestos || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+                </div>
+                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <div className="text-sm text-slate-400 mb-1">Cheques sem Fundos</div>
+                  <div className="text-3xl font-bold text-slate-100">{result.serasa?.cheques_sem_fundos || 0}</div>
+                </div>
+                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <div className="text-sm text-slate-400 mb-1">Dívidas Vencidas</div>
+                  <div className="text-3xl font-bold text-slate-100">{result.serasa?.dividas_vencidas || 0}</div>
+                  <div className="text-xs text-slate-500 mt-1">R$ {(result.serasa?.valor_dividas || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                <h4 className="font-semibold text-slate-200 mb-3">Histórico de Pagamentos</h4>
+                <div className="flex gap-8">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                      <span className="text-sm text-slate-400">Pagamentos Pontuais</span>
+                    </div>
+                    <div className="text-2xl font-bold text-emerald-400">{result.serasa?.historico_pagamentos?.pontuais || 0}%</div>
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <XCircle className="w-4 h-4 text-rose-400" />
+                      <span className="text-sm text-slate-400">Atrasos</span>
+                    </div>
+                    <div className="text-2xl font-bold text-rose-400">{result.serasa?.historico_pagamentos?.atrasos || 0}%</div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* SPC Tab */}
+        <TabsContent value="spc" className="mt-6">
+          <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl">
+            <CardHeader>
+              <CardTitle className="text-slate-50">SPC Brasil - Restrições Comerciais</CardTitle>
+              <CardDescription>Dívidas comerciais e cheques devolvidos</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <div className="text-sm text-slate-400 mb-1">Restrições Ativas</div>
+                  <div className="text-3xl font-bold text-slate-100">{result.spc?.restricoes || 0}</div>
+                </div>
+                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <div className="text-sm text-slate-400 mb-1">Valor Total</div>
+                  <div className="text-2xl font-bold font-mono text-slate-100">
+                    R$ {(result.spc?.valor_restricoes || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </div>
+                </div>
+                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <div className="text-sm text-slate-400 mb-1">Cheques Devolvidos</div>
+                  <div className="text-3xl font-bold text-slate-100">{result.spc?.cheques_devolvidos || 0}</div>
+                </div>
+              </div>
+
+              {result.spc?.dividas_comerciais && result.spc.dividas_comerciais.length > 0 && (
+                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <h4 className="font-semibold text-slate-200 mb-3">Dívidas Comerciais</h4>
+                  <div className="space-y-3">
+                    {result.spc.dividas_comerciais.map((divida, idx) => (
+                      <div key={idx} className="flex justify-between items-center p-3 bg-slate-900 rounded">
+                        <div>
+                          <div className="text-slate-200 font-medium">{divida.credor}</div>
+                          <div className="text-xs text-slate-500">Vencimento: {new Date(divida.vencimento).toLocaleDateString('pt-BR')}</div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-mono font-semibold text-rose-400">
+                            R$ {divida.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Equifax Tab */}
+        <TabsContent value="equifax" className="mt-6">
+          <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl">
+            <CardHeader>
+              <CardTitle className="text-slate-50">Equifax Boa Vista - Risco de Inadimplência</CardTitle>
+              <CardDescription>Análise comportamental e limite de crédito sugerido</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <div className="text-sm text-slate-400 mb-1">Nível de Risco</div>
+                  <span className={`inline-block px-3 py-1 rounded-full text-lg font-semibold border ${getRiskBadge(result.equifax?.risco_inadimplencia)}`}>
+                    {result.equifax?.risco_inadimplencia || "Médio"}
+                  </span>
+                  <div className="text-sm text-slate-500 mt-2">
+                    Probabilidade: {(result.equifax?.probabilidade_inadimplencia || 0).toFixed(2)}%
+                  </div>
+                </div>
+                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <div className="text-sm text-slate-400 mb-1">Score Comportamental</div>
+                  <div className={`text-3xl font-bold font-mono ${getScoreColor(result.equifax?.score_comportamental || 0)}`}>
+                    {result.equifax?.score_comportamental || 0}
+                  </div>
+                  <div className="text-xs text-slate-500 mt-1">de 850 pontos</div>
+                </div>
+                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <div className="text-sm text-slate-400 mb-1">Dívidas Bancárias</div>
+                  <div className="text-xl font-bold font-mono text-slate-100">
+                    R$ {(result.equifax?.dividas_bancarias || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </div>
+                </div>
+                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <div className="text-sm text-slate-400 mb-1">Limite Sugerido</div>
+                  <div className="text-xl font-bold font-mono text-emerald-400">
+                    R$ {(result.equifax?.limite_credito_sugerido || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Quod Tab */}
+        <TabsContent value="quod" className="mt-6">
+          <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl">
+            <CardHeader>
+              <CardTitle className="text-slate-50">Quod - Análise Financeira</CardTitle>
+              <CardDescription>Inadimplência ativa e dívidas com Receita Federal</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <div className="text-sm text-slate-400 mb-1">Score de Crédito</div>
+                  <div className={`text-3xl font-bold font-mono ${getScoreColor(result.quod?.score_credito || 0)}`}>
+                    {result.quod?.score_credito || 0}
+                  </div>
+                </div>
+                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <div className="text-sm text-slate-400 mb-1">Inadimplência Ativa</div>
+                  <div className="flex items-center gap-2 mt-2">
+                    {result.quod?.inadimplencia_ativa ? (
+                      <>
+                        <XCircle className="w-8 h-8 text-rose-500" />
+                        <span className="text-xl font-semibold text-rose-400">Sim</span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="w-8 h-8 text-emerald-500" />
+                        <span className="text-xl font-semibold text-emerald-400">Não</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <div className="text-sm text-slate-400 mb-1">Valor Inadimplência</div>
+                  <div className="text-xl font-bold font-mono text-slate-100">
+                    R$ {(result.quod?.valor_inadimplencia || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  </div>
+                </div>
+                <div className="p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+                  <div className="text-sm text-slate-400 mb-1">Consultas Recentes</div>
+                  <div className="text-3xl font-bold text-slate-100">{result.quod?.consultas_recentes || 0}</div>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-lg bg-rose-950/30 border border-rose-800/30">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle className="w-5 h-5 text-rose-400 mt-1" />
+                  <div>
+                    <h4 className="font-semibold text-rose-300 mb-1">Dívidas Receita Federal</h4>
+                    <p className="text-2xl font-bold font-mono text-rose-400">
+                      R$ {(result.quod?.dividas_receita_federal || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Cadastral Tab */}
+        <TabsContent value="cadastral" className="mt-6">
+          <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl">
+            <CardHeader>
+              <CardTitle className="text-slate-50 flex items-center gap-2">
+                <Building2 className="w-6 h-6 text-blue-400" />
+                Dados Cadastrais
+              </CardTitle>
+              <CardDescription>Informações da Receita Federal</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {result.dados_cadastrais ? (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <div className="text-sm text-slate-400">Razão Social</div>
+                      <div className="text-lg font-semibold text-slate-100">{result.dados_cadastrais.razao_social}</div>
+                    </div>
+                    <div>
+                      <div className="text-sm text-slate-400">Nome Fantasia</div>
+                      <div className="text-lg font-semibold text-slate-100">{result.dados_cadastrais.nome_fantasia || '-'}</div>
+                    </div>
+                    <div>
+                      <div className="text-sm text-slate-400">CNPJ</div>
+                      <div className="text-lg font-mono text-slate-100">{result.dados_cadastrais.cnpj}</div>
+                    </div>
+                    <div>
+                      <div className="text-sm text-slate-400">Situação</div>
+                      <div className="text-lg font-semibold text-emerald-400">{result.dados_cadastrais.situacao}</div>
+                    </div>
+                    <div>
+                      <div className="text-sm text-slate-400">Data de Abertura</div>
+                      <div className="text-lg text-slate-100">{result.dados_cadastrais.abertura}</div>
+                    </div>
+                    <div>
+                      <div className="text-sm text-slate-400">Capital Social</div>
+                      <div className="text-lg font-mono text-slate-100">{result.dados_cadastrais.capital_social}</div>
+                    </div>
+                  </div>
+                  
+                  <div className="pt-4 border-t border-slate-700">
+                    <div className="text-sm text-slate-400 mb-1">Atividade Principal</div>
+                    <div className="text-slate-200">{result.dados_cadastrais.atividade_principal || '-'}</div>
+                  </div>
+
+                  <div className="pt-4 border-t border-slate-700">
+                    <div className="text-sm text-slate-400 mb-1">Endereço</div>
+                    <div className="text-slate-200">{result.dados_cadastrais.endereco}</div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-700">
+                    <div>
+                      <div className="text-sm text-slate-400">Telefone</div>
+                      <div className="text-slate-200">{result.dados_cadastrais.telefone || '-'}</div>
+                    </div>
+                    <div>
+                      <div className="text-sm text-slate-400">Email</div>
+                      <div className="text-slate-200">{result.dados_cadastrais.email || '-'}</div>
+                    </div>
+                  </div>
+
+                  {result.dados_cadastrais.qsa && result.dados_cadastrais.qsa.length > 0 && (
+                    <div className="pt-4 border-t border-slate-700">
+                      <h4 className="font-semibold text-slate-200 mb-3 flex items-center gap-2">
+                        <Users className="w-5 h-5 text-blue-400" />
+                        Quadro de Sócio e Administradores
+                      </h4>
+                      <div className="space-y-2">
+                        {result.dados_cadastrais.qsa.map((socio, idx) => (
+                          <div key={idx} className="p-3 bg-slate-800/50 rounded">
+                            <div className="font-medium text-slate-100">{socio.nome}</div>
+                            <div className="text-sm text-slate-400">{socio.qual}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-center py-8 text-slate-400">
+                  <p>Dados cadastrais disponíveis apenas para consultas de CNPJ</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Recent Queries Tab */}
+        <TabsContent value="consultas" className="mt-6">
+          <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl">
+            <CardHeader>
+              <CardTitle className="text-slate-50">Últimas Consultas ao Documento</CardTitle>
+              <CardDescription>Empresas que consultaram este documento recentemente</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                {result.recent_queries && result.recent_queries.length > 0 ? (
+                  result.recent_queries.map((query, idx) => (
+                    <div key={idx} className="flex justify-between items-center p-3 bg-slate-800/50 rounded hover:bg-slate-800 transition-colors">
+                      <div className="font-medium text-slate-200">{query.empresa}</div>
+                      <div className="text-sm text-slate-400">
+                        {new Date(query.data).toLocaleString('pt-BR')}
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-8 text-slate-400">
+                    <p>Nenhuma consulta recente registrada</p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      {/* QR Code Validation */}
+      <Card className="border-slate-800 bg-slate-900/50 backdrop-blur-xl">
+        <CardHeader>
+          <CardTitle className="text-slate-50 flex items-center gap-2">
+            <QrCode className="w-6 h-6 text-blue-400" />
+            Validação do Relatório
+          </CardTitle>
+          <CardDescription>Escaneie o QR Code para validar a autenticidade desta consulta</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-col items-center gap-4">
+            <div className="p-4 bg-white rounded-lg" data-testid="qr-code">
+              <QRCode value={`projetodez-consulta-${data.id}`} size={150} />
+            </div>
+            <div className="text-center">
+              <p className="text-sm text-slate-400">ID de Validação:</p>
+              <p className="font-mono text-slate-300 text-sm">{data.id}</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default ConsultationResult;
