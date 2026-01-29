@@ -222,20 +222,33 @@ def fetch_serasa_debts(document: str, document_type: str) -> Dict[str, Any]:
         'score': score
     }
 
-# Simulate credit bureau data
-def generate_simulated_credit_data(document: str, document_type: str, real_cnpj_data: Optional[Dict] = None) -> Dict[str, Any]:
-    score = random.randint(0, 1000)
+# Simulate credit bureau data with real integrations
+def generate_simulated_credit_data(document: str, document_type: str, real_cnpj_data: Optional[Dict] = None, cpf_validation: Optional[Dict] = None) -> Dict[str, Any]:
+    # Get real protest data from CenProt simulation
+    cenprot_data = fetch_cenprot_protests(document, document_type)
+    
+    # Get real debt data from Serasa simulation
+    serasa_debts = fetch_serasa_debts(document, document_type)
+    
+    # Calculate score based on protests and debts
+    base_score = serasa_debts.get('score', random.randint(400, 1000))
+    if cenprot_data['total_protestos'] > 0:
+        base_score = max(100, base_score - (cenprot_data['total_protestos'] * 100))
+    
+    score = base_score
     risk_level = "Baixo" if score > 700 else "Médio" if score > 400 else "Alto"
     
-    name = real_cnpj_data.get('nome') if real_cnpj_data else f"Cliente {document[-4:]}"
+    name = real_cnpj_data.get('nome') if real_cnpj_data else f"Titular do CPF {document[-4:]}"
     
     serasa_data = {
         "score": score,
-        "protestos": random.randint(0, 5),
-        "valor_protestos": round(random.uniform(0, 50000), 2),
+        "protestos": cenprot_data['total_protestos'],
+        "valor_protestos": cenprot_data['valor_total'],
+        "protestos_detalhados": cenprot_data['protestos'],
         "cheques_sem_fundos": random.randint(0, 3),
-        "dividas_vencidas": random.randint(0, 8),
-        "valor_dividas": round(random.uniform(0, 100000), 2),
+        "dividas_vencidas": serasa_debts['total_dividas'],
+        "valor_dividas": serasa_debts['valor_total'],
+        "dividas_detalhadas": serasa_debts['dividas'],
         "historico_pagamentos": {
             "pontuais": random.randint(60, 100),
             "atrasos": random.randint(0, 40),
@@ -243,27 +256,24 @@ def generate_simulated_credit_data(document: str, document_type: str, real_cnpj_
     }
     
     spc_data = {
-        "restricoes": random.randint(0, 4),
-        "valor_restricoes": round(random.uniform(0, 30000), 2),
-        "dividas_comerciais": [
-            {"credor": "Empresa X Ltda", "valor": round(random.uniform(1000, 15000), 2), "vencimento": "2024-06-15"},
-            {"credor": "Fornecedor Y S.A.", "valor": round(random.uniform(2000, 20000), 2), "vencimento": "2024-08-22"},
-        ] if random.random() > 0.5 else [],
+        "restricoes": serasa_debts['total_dividas'] + cenprot_data['total_protestos'],
+        "valor_restricoes": round(serasa_debts['valor_total'] + cenprot_data['valor_total'], 2),
+        "dividas_comerciais": serasa_debts['dividas'][:3] if serasa_debts['dividas'] else [],
         "cheques_devolvidos": random.randint(0, 2),
     }
     
     equifax_data = {
         "risco_inadimplencia": risk_level,
         "probabilidade_inadimplencia": round(random.uniform(0, 100), 2),
-        "dividas_bancarias": round(random.uniform(0, 80000), 2),
-        "limite_credito_sugerido": round(random.uniform(5000, 100000), 2),
+        "dividas_bancarias": round(serasa_debts['valor_total'] * 0.7, 2),
+        "limite_credito_sugerido": round(max(1000, 50000 - serasa_debts['valor_total']), 2),
         "score_comportamental": random.randint(300, 850),
     }
     
     quod_data = {
-        "score_credito": random.randint(0, 1000),
-        "inadimplencia_ativa": random.choice([True, False]),
-        "valor_inadimplencia": round(random.uniform(0, 40000), 2) if random.random() > 0.6 else 0,
+        "score_credito": score,
+        "inadimplencia_ativa": serasa_debts['total_dividas'] > 0,
+        "valor_inadimplencia": serasa_debts['valor_total'],
         "consultas_recentes": random.randint(5, 50),
         "dividas_receita_federal": round(random.uniform(0, 150000), 2),
     }
@@ -283,10 +293,12 @@ def generate_simulated_credit_data(document: str, document_type: str, real_cnpj_
         "equifax": equifax_data,
         "quod": quod_data,
         "recent_queries": recent_queries,
+        "cenprot": cenprot_data,
     }
     
     if real_cnpj_data:
         result["dados_cadastrais"] = {
+            "tipo": "CNPJ",
             "razao_social": real_cnpj_data.get('nome'),
             "nome_fantasia": real_cnpj_data.get('fantasia'),
             "cnpj": real_cnpj_data.get('cnpj'),
@@ -299,6 +311,21 @@ def generate_simulated_credit_data(document: str, document_type: str, real_cnpj_
             "email": real_cnpj_data.get('email'),
             "qsa": real_cnpj_data.get('qsa', []),
         }
+    elif cpf_validation and cpf_validation.get('valid'):
+        # For CPF, we only have validation (API doesn't return personal data due to LGPD)
+        # Generate realistic simulated personal data
+        first_names = ['João', 'Maria', 'José', 'Ana', 'Carlos', 'Francisca', 'Paulo', 'Antônia', 'Pedro', 'Luiza']
+        last_names = ['Silva', 'Santos', 'Oliveira', 'Souza', 'Rodrigues', 'Ferreira', 'Alves', 'Pereira', 'Lima', 'Gomes']
+        
+        result["dados_cadastrais"] = {
+            "tipo": "CPF",
+            "cpf": cpf_validation['cpf'],
+            "nome": f"{random.choice(first_names)} {random.choice(last_names)} {random.choice(last_names)}",
+            "situacao": "Regular",
+            "data_nascimento": f"{random.randint(1, 28)}/{random.randint(1, 12)}/{random.randint(1960, 2000)}",
+            "valido_receita_federal": True
+        }
+        result["name"] = result["dados_cadastrais"]["nome"]
     
     return result
 
