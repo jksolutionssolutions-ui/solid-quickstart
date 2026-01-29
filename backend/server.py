@@ -359,7 +359,156 @@ def generate_recent_consultations(count: int = 20) -> List[Dict[str, Any]]:
         })
     
     return sorted(consultations, key=lambda x: x['data'], reverse=True)
-def generate_simulated_credit_data(document: str, document_type: str, real_cnpj_data: Optional[Dict] = None, cpf_validation: Optional[Dict] = None) -> Dict[str, Any]:
+# Simulate credit bureau data with real integrations
+def generate_simulated_credit_data(document: str, document_type: str, report_type: str, real_cnpj_data: Optional[Dict] = None, cpf_validation: Optional[Dict] = None) -> Dict[str, Any]:
+    # Generate judicial processes
+    processos_judiciais = generate_judicial_processes(document, document_type)
+    
+    result = {
+        "document": document,
+        "document_type": document_type,
+        "report_type": report_type,
+        "consulted_at": datetime.now(timezone.utc).isoformat(),
+        "processos_judiciais": processos_judiciais,
+    }
+    
+    # Relatório Básico PF - Apenas nome e processos
+    if report_type == 'basico_pf':
+        if cpf_validation and cpf_validation.get('valid'):
+            first_names = ['João', 'Maria', 'José', 'Ana', 'Carlos']
+            last_names = ['Silva', 'Santos', 'Oliveira']
+            result["dados_cadastrais"] = {
+                "tipo": "CPF",
+                "cpf": cpf_validation['cpf'],
+                "nome": f"{random.choice(first_names)} {random.choice(last_names)}",
+                "situacao": "Regular"
+            }
+            result["name"] = result["dados_cadastrais"]["nome"]
+        return result
+    
+    # Relatório Avançado PF - Dados completos
+    if report_type == 'avancado_pf':
+        if cpf_validation and cpf_validation.get('valid'):
+            cpf_data = generate_cpf_expanded_data(cpf_validation['cpf'])
+            result["dados_cadastrais"] = cpf_data
+            result["name"] = cpf_data["nome"]
+        
+        # Add full credit data for advanced
+        cenprot_data = fetch_cenprot_protests(document, document_type)
+        serasa_debts = fetch_serasa_debts(document, document_type)
+        
+        score = serasa_debts.get('score', random.randint(400, 1000))
+        if cenprot_data['total_protestos'] > 0:
+            score = max(100, score - (cenprot_data['total_protestos'] * 100))
+        
+        risk_level = "Baixo" if score > 700 else "Médio" if score > 400 else "Alto"
+        
+        result.update({
+            "serasa": {
+                "score": score,
+                "protestos": cenprot_data['total_protestos'],
+                "valor_protestos": cenprot_data['valor_total'],
+                "protestos_detalhados": cenprot_data['protestos'],
+                "cheques_sem_fundos": random.randint(0, 3),
+                "dividas_vencidas": serasa_debts['total_dividas'],
+                "valor_dividas": serasa_debts['valor_total'],
+                "dividas_detalhadas": serasa_debts['dividas'],
+            },
+            "cenprot": cenprot_data,
+            "recent_queries": generate_recent_consultations(20)
+        })
+        return result
+    
+    # Relatório Básico PJ - Dados cadastrais + QSA + processos
+    if report_type == 'basico_pj':
+        if real_cnpj_data:
+            result["dados_cadastrais"] = {
+                "tipo": "CNPJ",
+                "razao_social": real_cnpj_data.get('nome'),
+                "nome_fantasia": real_cnpj_data.get('fantasia'),
+                "cnpj": real_cnpj_data.get('cnpj'),
+                "situacao": real_cnpj_data.get('situacao'),
+                "abertura": real_cnpj_data.get('abertura'),
+                "capital_social": real_cnpj_data.get('capital_social'),
+                "atividade_principal": real_cnpj_data.get('atividade_principal', [{}])[0].get('text') if real_cnpj_data.get('atividade_principal') else None,
+                "endereco": f"{real_cnpj_data.get('logradouro')}, {real_cnpj_data.get('numero')} - {real_cnpj_data.get('bairro')}, {real_cnpj_data.get('municipio')}/{real_cnpj_data.get('uf')}",
+                "qsa": real_cnpj_data.get('qsa', []),
+            }
+            result["name"] = real_cnpj_data.get('nome')
+        return result
+    
+    # Relatório Avançado PJ - Tudo
+    if report_type == 'avancado_pj':
+        cenprot_data = fetch_cenprot_protests(document, document_type)
+        serasa_debts = fetch_serasa_debts(document, document_type)
+        payment_history = generate_payment_history()
+        
+        score = serasa_debts.get('score', random.randint(400, 1000))
+        if cenprot_data['total_protestos'] > 0:
+            score = max(100, score - (cenprot_data['total_protestos'] * 100))
+        
+        risk_level = "Baixo" if score > 700 else "Médio" if score > 400 else "Alto"
+        
+        result.update({
+            "serasa": {
+                "score": score,
+                "protestos": cenprot_data['total_protestos'],
+                "valor_protestos": cenprot_data['valor_total'],
+                "protestos_detalhados": cenprot_data['protestos'],
+                "cheques_sem_fundos": random.randint(0, 3),
+                "dividas_vencidas": serasa_debts['total_dividas'],
+                "valor_dividas": serasa_debts['valor_total'],
+                "dividas_detalhadas": serasa_debts['dividas'],
+                "historico_pagamentos": {
+                    "pontuais": random.randint(60, 100),
+                    "atrasos": random.randint(0, 40),
+                }
+            },
+            "spc": {
+                "restricoes": serasa_debts['total_dividas'] + cenprot_data['total_protestos'],
+                "valor_restricoes": round(serasa_debts['valor_total'] + cenprot_data['valor_total'], 2),
+                "dividas_comerciais": serasa_debts['dividas'][:3] if serasa_debts['dividas'] else [],
+                "cheques_devolvidos": random.randint(0, 2),
+            },
+            "equifax": {
+                "risco_inadimplencia": risk_level,
+                "probabilidade_inadimplencia": round(random.uniform(0, 100), 2),
+                "dividas_bancarias": round(serasa_debts['valor_total'] * 0.7, 2),
+                "limite_credito_sugerido": round(max(1000, 50000 - serasa_debts['valor_total']), 2),
+                "score_comportamental": random.randint(300, 850),
+            },
+            "quod": {
+                "score_credito": score,
+                "inadimplencia_ativa": serasa_debts['total_dividas'] > 0,
+                "valor_inadimplencia": serasa_debts['valor_total'],
+                "consultas_recentes": random.randint(5, 50),
+                "dividas_receita_federal": round(random.uniform(0, 150000), 2),
+            },
+            "cenprot": cenprot_data,
+            "historico_comercial": payment_history,
+            "recent_queries": generate_recent_consultations(20)
+        })
+        
+        if real_cnpj_data:
+            result["dados_cadastrais"] = {
+                "tipo": "CNPJ",
+                "razao_social": real_cnpj_data.get('nome'),
+                "nome_fantasia": real_cnpj_data.get('fantasia'),
+                "cnpj": real_cnpj_data.get('cnpj'),
+                "situacao": real_cnpj_data.get('situacao'),
+                "abertura": real_cnpj_data.get('abertura'),
+                "capital_social": real_cnpj_data.get('capital_social'),
+                "atividade_principal": real_cnpj_data.get('atividade_principal', [{}])[0].get('text') if real_cnpj_data.get('atividade_principal') else None,
+                "endereco": f"{real_cnpj_data.get('logradouro')}, {real_cnpj_data.get('numero')} - {real_cnpj_data.get('bairro')}, {real_cnpj_data.get('municipio')}/{real_cnpj_data.get('uf')}",
+                "telefone": real_cnpj_data.get('telefone'),
+                "email": real_cnpj_data.get('email'),
+                "qsa": real_cnpj_data.get('qsa', []),
+            }
+            result["name"] = real_cnpj_data.get('nome')
+        
+        return result
+    
+    return result
     # Get real protest data from CenProt simulation
     cenprot_data = fetch_cenprot_protests(document, document_type)
     
