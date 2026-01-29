@@ -378,7 +378,78 @@ def generate_recent_consultations(count: int = 20) -> List[Dict[str, Any]]:
         })
     
     return sorted(consultations, key=lambda x: x['data'], reverse=True)
-# Simulate credit bureau data with real integrations
+# Generate SPC detailed data
+def fetch_spc_detailed_data(document: str, document_type: str, serasa_debts: Dict) -> Dict[str, Any]:
+    # Use serasa debts as base but with SPC specific data
+    num_restricoes = serasa_debts['total_dividas'] + random.randint(0, 2)
+    
+    return {
+        'score': random.randint(300, 900),
+        'restricoes': num_restricoes,
+        'valor_restricoes': round(serasa_debts['valor_total'] * random.uniform(0.8, 1.2), 2),
+        'dividas_comerciais': serasa_debts['dividas'][:5],
+        'cheques_devolvidos': len(serasa_debts.get('cheques_detalhados', [])),
+        'cheques_detalhados': serasa_debts.get('cheques_detalhados', []),
+        'protestos_detalhados': [],
+        'historico_pagamentos': {
+            'pontuais': random.randint(50, 95),
+            'atrasos': random.randint(5, 50),
+        }
+    }
+
+# Generate Equifax detailed data  
+def fetch_equifax_detailed_data(document: str, document_type: str, serasa_debts: Dict, cenprot_data: Dict) -> Dict[str, Any]:
+    score = random.randint(300, 850)
+    prob_inadimplencia = round(random.uniform(5, 85), 2)
+    
+    if score >= 700:
+        risco = "Baixo"
+        prob_inadimplencia = round(random.uniform(5, 25), 2)
+    elif score >= 500:
+        risco = "Médio"
+        prob_inadimplencia = round(random.uniform(26, 55), 2)
+    else:
+        risco = "Alto"
+        prob_inadimplencia = round(random.uniform(56, 85), 2)
+    
+    return {
+        'score': score,
+        'risco_inadimplencia': risco,
+        'probabilidade_inadimplencia': prob_inadimplencia,
+        'dividas_bancarias': round(serasa_debts['valor_total'] * 0.7, 2),
+        'limite_credito_sugerido': round(max(1000, 50000 - serasa_debts['valor_total']), 2),
+        'score_comportamental': score,
+        'restricoes_scpc': serasa_debts['total_dividas'] + cenprot_data['total_protestos'],
+        'valor_restricoes_scpc': round(serasa_debts['valor_total'] + cenprot_data['valor_total'], 2),
+        'dividas_detalhadas': serasa_debts['dividas'][:5],
+        'cheques_detalhados': serasa_debts.get('cheques_detalhados', []),
+        'protestos_detalhados': cenprot_data.get('protestos', []),
+        'historico_pagamentos': {
+            'pontuais': random.randint(55, 95),
+            'atrasos': random.randint(5, 45),
+        }
+    }
+
+# Generate Quod detailed data
+def fetch_quod_detailed_data(document: str, document_type: str, serasa_debts: Dict, cenprot_data: Dict, processos: List) -> Dict[str, Any]:
+    score = random.randint(300, 1000)
+    inadimplencia_ativa = serasa_debts['total_dividas'] > 0 or cenprot_data['total_protestos'] > 0
+    
+    return {
+        'score_credito': score,
+        'inadimplencia_ativa': inadimplencia_ativa,
+        'valor_inadimplencia': serasa_debts['valor_total'],
+        'consultas_recentes': random.randint(5, 50),
+        'dividas_receita_federal': round(random.uniform(0, 150000), 2),
+        'dividas_detalhadas': serasa_debts['dividas'][:5],
+        'cheques_detalhados': serasa_debts.get('cheques_detalhados', []),
+        'protestos_detalhados': cenprot_data.get('protestos', []),
+        'processos_judiciais': processos,
+        'historico_pagamentos': {
+            'pontuais': random.randint(50, 95),
+            'atrasos': random.randint(5, 50),
+        }
+    }
 def generate_simulated_credit_data(document: str, document_type: str, report_type: str, real_cnpj_data: Optional[Dict] = None, cpf_validation: Optional[Dict] = None) -> Dict[str, Any]:
     # Generate judicial processes
     processos_judiciais = generate_judicial_processes(document, document_type)
