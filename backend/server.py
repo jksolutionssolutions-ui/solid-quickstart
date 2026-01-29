@@ -514,10 +514,14 @@ async def consult_document(request: ConsultationRequest, current_user = Depends(
     document = request.document.replace('.', '').replace('/', '').replace('-', '')
     
     real_cnpj_data = None
+    cpf_validation = None
+    
     if request.document_type == 'CNPJ':
         real_cnpj_data = fetch_cnpj_data(document)
+    elif request.document_type == 'CPF':
+        cpf_validation = validate_cpf(document)
     
-    result = generate_simulated_credit_data(document, request.document_type, real_cnpj_data)
+    result = generate_simulated_credit_data(document, request.document_type, real_cnpj_data, cpf_validation)
     
     consultation = ConsultationResult(
         user_id=current_user['id'],
